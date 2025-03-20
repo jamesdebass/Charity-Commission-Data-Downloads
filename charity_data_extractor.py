@@ -65,10 +65,8 @@ def get_charity_classification(reg_number, suffix="0"):
 # Function to process charity data
 def process_charity_data(reg_numbers):
     """Process data for a list of charity registration numbers."""
-    # Initialize dataframes for each data type
-    basic_details_data = []
-    financial_data = []
-    classification_data = []
+    # Initialize list to store charity data
+    charity_data = []
     
     progress_bar = st.progress(0)
     status_text = st.empty()
@@ -79,10 +77,13 @@ def process_charity_data(reg_numbers):
         progress_bar.progress(progress)
         status_text.text(f"Processing charity {i+1} of {len(reg_numbers)}: {reg_number}")
         
+        # Initialize charity record
+        charity_record = {}
+        
         # Get basic details
         details = get_charity_details(reg_number)
         if details:
-            basic_details_data.append({
+            charity_record.update({
                 'Charity Number': details.get('reg_charity_number'),
                 'Organization Number': details.get('organisation_number'),
                 'Charity Name': details.get('charity_name'),
@@ -94,69 +95,157 @@ def process_charity_data(reg_numbers):
                 'Website': details.get('web')
             })
         
-        # Get financial information
-        financials = get_charity_financial(reg_number)
-        if financials:
-            for financial in financials:
-                financial_data.append({
-                    'Charity Number': reg_number,
-                    'Financial Period End Date': financial.get('financial_period_end_date'),
-                    'Income': financial.get('income'),
-                    'Expenditure': financial.get('expenditure'),
-                    'Income from Donations': financial.get('inc_donations_and_legacies'),
-                    'Income from Charitable Activities': financial.get('inc_charitable_activities'),
-                    'Income from Investments': financial.get('inc_investment'),
-                    'Income from Other Trading': financial.get('inc_other_trading_activities'),
-                    'Income from Other': financial.get('inc_other'),
-                    'Total Income': financial.get('inc_total'),
-                    'Expenditure on Charitable Activities': financial.get('exp_charitable_activities'),
-                    'Expenditure on Raising Funds': financial.get('exp_raising_funds'),
-                    'Expenditure on Other': financial.get('exp_other'),
-                    'Total Expenditure': financial.get('exp_total')
-                })
-        
-        # Get assets and liabilities
-        assets = get_charity_assets(reg_number)
-        if assets:
-            for asset in assets:
-                financial_data.append({
-                    'Charity Number': reg_number,
-                    'Financial Period End Date': asset.get('fin_period_end_date'),
-                    'Assets Own Use': asset.get('assets_own_use'),
-                    'Long Term Investments': asset.get('assets_long_term_investment'),
-                    'Other Assets': asset.get('assets_other_assets'),
-                    'Total Liabilities': asset.get('assets_total_liabilities'),
-                    'Pension Fund Assets/Liabilities': asset.get('defined_net_assets_pension')
-                })
-        
         # Get classification data
         classifications = get_charity_classification(reg_number)
         if classifications:
+            # Group classifications by type
+            class_dict = {}
             for classification in classifications:
-                classification_data.append({
-                    'Charity Number': reg_number,
-                    'Classification Type': classification.get('classification_type'),
-                    'Classification Description': classification.get('classification_desc')
-                })
+                class_type = classification.get('classification_type', '')
+                class_desc = classification.get('classification_desc', '')
+                if class_type not in class_dict:
+                    class_dict[class_type] = []
+                class_dict[class_type].append(class_desc)
+            
+            # Add classifications to charity record
+            for class_type, descriptions in class_dict.items():
+                charity_record[f'Classification - {class_type}'] = '; '.join(descriptions)
         
+        # Get financial information and assets
+        financials = get_charity_financial(reg_number)
+        assets = get_charity_assets(reg_number)
+        
+        # Process financial data by year
+        if financials:
+            # Sort financials by date
+            financials.sort(key=lambda x: x.get('financial_period_end_date', ''), reverse=True)
+            
+            # Process each financial year
+            for idx, financial in enumerate(financials):
+                year_suffix = f" - Year {idx + 1}"
+                period_end_date = financial.get('financial_period_end_date', '')
+                
+                if period_end_date:
+                    charity_record.update({
+                        f'Financial Period End Date{year_suffix}': period_end_date,
+                        f'Income{year_suffix}': financial.get('income'),
+                        f'Expenditure{year_suffix}': financial.get('expenditure'),
+                        f'Income from Donations{year_suffix}': financial.get('inc_donations_and_legacies'),
+                        f'Income from Charitable Activities{year_suffix}': financial.get('inc_charitable_activities'),
+                        f'Income from Investments{year_suffix}': financial.get('inc_investment'),
+                        f'Income from Other Trading{year_suffix}': financial.get('inc_other_trading_activities'),
+                        f'Income from Other{year_suffix}': financial.get('inc_other'),
+                        f'Total Income{year_suffix}': financial.get('inc_total'),
+                        f'Expenditure on Charitable Activities{year_suffix}': financial.get('exp_charitable_activities'),
+                        f'Expenditure on Raising Funds{year_suffix}': financial.get('exp_raising_funds'),
+                        f'Expenditure on Other{year_suffix}': financial.get('exp_other'),
+                        f'Total Expenditure{year_suffix}': financial.get('exp_total')
+                    })
+                    
+                    # Match assets data with financial period if available
+                    if assets:
+                        matching_asset = next(
+                            (asset for asset in assets 
+                             if asset.get('fin_period_end_date') == period_end_date),
+                            None
+                        )
+                        if matching_asset:
+                            charity_record.update({
+                                f'Assets Own Use{year_suffix}': matching_asset.get('assets_own_use'),
+                                f'Long Term Investments{year_suffix}': matching_asset.get('assets_long_term_investment'),
+                                f'Other Assets{year_suffix}': matching_asset.get('assets_other_assets'),
+                                f'Total Liabilities{year_suffix}': matching_asset.get('assets_total_liabilities'),
+                                f'Pension Fund Assets/Liabilities{year_suffix}': matching_asset.get('defined_net_assets_pension')
+                            })
+        
+        charity_data.append(charity_record)
         # Add a small delay to avoid rate limiting
         time.sleep(0.2)
     
-    # Convert to dataframes
-    basic_df = pd.DataFrame(basic_details_data)
-    financial_df = pd.DataFrame(financial_data)
-    classification_df = pd.DataFrame(classification_data)
+    # Convert to dataframe
+    df = pd.DataFrame(charity_data)
     
-    return basic_df, financial_df, classification_df
+    # Reorder columns to group data logically
+    # Start with basic details
+    basic_cols = ['Charity Number', 'Organization Number', 'Charity Name', 'Registration Status', 
+                 'Registration Date', 'Address', 'Phone', 'Email', 'Website']
+    
+    # Get classification columns
+    class_cols = [col for col in df.columns if col.startswith('Classification')]
+    
+    # Get financial columns grouped by year
+    financial_cols = []
+    year_count = max([int(col.split('Year ')[-1]) for col in df.columns if ' - Year ' in col]) if any(' - Year ' in col for col in df.columns) else 0
+    
+    for year in range(1, year_count + 1):
+        year_suffix = f" - Year {year}"
+        financial_cols.extend([col for col in df.columns if col.endswith(year_suffix)])
+    
+    # Reorder columns
+    df = df[basic_cols + class_cols + financial_cols]
+    
+    return df
+
+def get_column_letter(n):
+    """Convert column number to Excel column letter (A, B, C, ..., Z, AA, AB, etc.)"""
+    result = ""
+    while n > 0:
+        n, remainder = divmod(n - 1, 26)
+        result = chr(65 + remainder) + result
+    return result
 
 # Function to export data to Excel
-def export_to_excel(basic_df, financial_df, classification_df):
-    """Export dataframes to an Excel file."""
+def export_to_excel(df):
+    """Export dataframe to an Excel file with proper formatting."""
     output = io.BytesIO()
+    
+    # Create a copy of the dataframe to avoid modifying the original
+    df = df.copy()
+    
+    # Convert date columns to datetime and format as dd-mmm-yyyy
+    date_columns = ['Registration Date'] + [col for col in df.columns if 'Period End Date' in col]
+    for col in date_columns:
+        if col in df.columns:
+            df[col] = pd.to_datetime(df[col], errors='coerce').dt.strftime('%d-%b-%Y')
+    
+    # Create Excel writer
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
-        basic_df.to_excel(writer, sheet_name='Basic Details', index=False)
-        financial_df.to_excel(writer, sheet_name='Financial Information', index=False)
-        classification_df.to_excel(writer, sheet_name='Classifications', index=False)
+        # Write dataframe to Excel
+        df.to_excel(writer, sheet_name='Charity Data', index=False)
+        
+        # Get the worksheet
+        worksheet = writer.sheets['Charity Data']
+        
+        # Auto-adjust column widths and apply formatting
+        for idx, col in enumerate(df.columns, start=1):  # Excel columns start at 1
+            col_letter = get_column_letter(idx)
+            
+            # Get column width
+            max_length = max(
+                df[col].astype(str).apply(len).max(),  # max length of values
+                len(str(col))  # length of column name
+            )
+            # Set column width (min 10, max 50)
+            worksheet.column_dimensions[col_letter].width = max(min(max_length + 2, 50), 10)
+            
+            # Format Charity Number as text
+            if col == 'Charity Number':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        cell.number_format = '@'  # Format as text
+            
+            # Apply number format to numeric columns
+            elif any(keyword in col for keyword in ['Income', 'Expenditure', 'Assets', 'Liabilities', 'Pension']):
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:  # Only format cells with values
+                        try:
+                            cell.value = float(cell.value)  # Convert to float
+                            cell.number_format = '#,##0'  # Use thousands separator
+                        except (ValueError, TypeError):
+                            pass  # Skip if value cannot be converted to float
+        
+        # Freeze panes to keep headers visible
+        worksheet.freeze_panes = 'A2'
     
     output.seek(0)
     return output
@@ -266,16 +355,14 @@ def main():
         st.write(f"Processing data for {len(reg_numbers)} charities...")
         
         # Process the data
-        basic_df, financial_df, classification_df = process_charity_data(reg_numbers)
+        df = process_charity_data(reg_numbers)
         
         # Display summary
         st.header("Summary")
-        st.write(f"Basic details: {len(basic_df)} records")
-        st.write(f"Financial information: {len(financial_df)} records")
-        st.write(f"Classifications: {len(classification_df)} records")
+        st.write(f"Processed {len(df)} charities")
         
         # Export to Excel
-        excel_data = export_to_excel(basic_df, financial_df, classification_df)
+        excel_data = export_to_excel(df)
         
         # Generate a timestamp for the filename
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -291,18 +378,7 @@ def main():
         
         # Display preview of the data
         st.header("Data Preview")
-        
-        if include_basic and not basic_df.empty:
-            st.subheader("Basic Details")
-            st.dataframe(basic_df.head())
-        
-        if include_financial and not financial_df.empty:
-            st.subheader("Financial Information")
-            st.dataframe(financial_df.head())
-        
-        if include_classification and not classification_df.empty:
-            st.subheader("Classifications")
-            st.dataframe(classification_df.head())
+        st.dataframe(df.head())
 
 if __name__ == "__main__":
     main()
