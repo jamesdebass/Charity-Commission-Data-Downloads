@@ -278,6 +278,7 @@ def main():
     if input_method == "Enter charity numbers":
         charity_numbers_input = st.text_area(
             "Enter charity registration numbers (one per line):",
+            value="1093166",
             height=150
         )
         if charity_numbers_input:
