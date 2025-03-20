@@ -237,30 +237,69 @@ def calculate_risk_score(ratios, financial_history):
             reverse=True
         )
         
-        # Check for declining income trend
-        income_trend = [float(f.get('inc_total')) for f in financial_history if f.get('inc_total') is not None]
-        if len(income_trend) >= 2:
-            if all(income_trend[i] > income_trend[i-1] for i in range(1, len(income_trend))):
-                risk_score += 2
-                risk_factors.append("Consistent decline in income")
+        # Calculate net asset trends
+        net_assets = []
+        for year in financial_history:
+            try:
+                inc = float(year.get('inc_total', 0))
+                exp = float(year.get('exp_total', 0))
+                net_assets.append(inc - exp)
+            except (ValueError, TypeError):
+                continue
         
-        # Check for expenditure exceeding income
+        # Check for sustained reduction in net assets
+        if len(net_assets) >= 3:
+            reductions = 0
+            total_reduction_pct = 0
+            for i in range(len(net_assets) - 1):
+                if net_assets[i] < net_assets[i + 1]:
+                    reductions += 1
+                    if net_assets[i + 1] != 0:
+                        reduction_pct = (net_assets[i + 1] - net_assets[i]) / abs(net_assets[i + 1])
+                        total_reduction_pct += reduction_pct
+            
+            if reductions >= 2 and total_reduction_pct <= -0.1:  # 3+ years of reduction and total 10%+ reduction
+                risk_score += 3
+                risk_factors.append(f"Sustained significant reduction in net assets over {reductions + 1} years")
+        
+        # Calculate deficit years ratio
+        deficit_years = 0
+        total_years = 0
         for year in financial_history:
             inc = year.get('inc_total')
             exp = year.get('exp_total')
             if inc is not None and exp is not None:
                 try:
                     if float(exp) > float(inc):
-                        risk_score += 1
-                        risk_factors.append("Expenditure exceeding income")
-                        break
+                        deficit_years += 1
+                    total_years += 1
                 except (ValueError, TypeError):
                     continue
+        
+        if total_years > 0 and (deficit_years / total_years) > 0.5:
+            risk_score += 2
+            deficit_percentage = (deficit_years / total_years) * 100
+            risk_factors.append(f"{deficit_percentage:.0f}% of years showing operational deficit")
+        
+        # Calculate CAGR of income
+        if len(financial_history) >= 2:
+            try:
+                first_year = float(financial_history[-1].get('inc_total', 0))
+                last_year = float(financial_history[0].get('inc_total', 0))
+                years = len(financial_history) - 1
+                
+                if first_year > 0 and last_year > 0:
+                    cagr = (pow(last_year / first_year, 1/years) - 1) * 100
+                    if cagr < 5:
+                        risk_score += 2
+                        risk_factors.append(f"Low income growth rate ({cagr:.1f}% CAGR)")
+            except (ValueError, TypeError):
+                pass
     
-    # Calculate risk level
-    if risk_score >= 6:
+    # Calculate risk level with new thresholds
+    if risk_score >= 8:
         risk_level = "High"
-    elif risk_score >= 3:
+    elif risk_score >= 4:
         risk_level = "Medium"
     else:
         risk_level = "Low"
