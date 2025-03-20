@@ -1,0 +1,4 @@
+# API Configuration
+# Replace these placeholder values with your actual API keys from the Charity Commission
+PRIMARY_API_KEY = "aeb952de937f495f9336035cc5853549"
+SECONDARY_API_KEY = "ddd060e3d1bb4ffbbbb998606cc96146"
