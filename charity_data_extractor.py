@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
 import pandas as pd
+import numpy as np
 import io
 import time
 from datetime import datetime
@@ -63,6 +64,201 @@ def get_charity_classification(reg_number, suffix="0"):
     return make_api_request(endpoint)
 
 # Function to process charity data
+def calculate_financial_ratios(financial_data, asset_data):
+    """Calculate financial health ratios for a charity."""
+    ratios = {}
+    
+    # Extract values, defaulting to None if not available
+    other_assets = asset_data.get('assets_other_assets')
+    total_liabilities = asset_data.get('assets_total_liabilities')
+    long_term_investments = asset_data.get('assets_long_term_investment')
+    own_use_assets = asset_data.get('assets_own_use')
+    pension_position = asset_data.get('defined_net_assets_pension')
+    
+    exp_charitable = financial_data.get('exp_charitable_activities')
+    exp_total = financial_data.get('exp_total')
+    exp_fundraising = financial_data.get('exp_raising_funds')
+    inc_donations = financial_data.get('inc_donations_and_legacies')
+    inc_total = financial_data.get('inc_total')
+    
+    # Calculate Current Ratio
+    try:
+        if other_assets is not None and total_liabilities is not None:
+            other_assets = float(other_assets)
+            total_liabilities = float(total_liabilities)
+            if total_liabilities != 0:
+                ratios['current_ratio'] = other_assets / total_liabilities
+            else:
+                ratios['current_ratio'] = None
+    except (ValueError, TypeError):
+        ratios['current_ratio'] = None
+    
+    # Calculate Long-term Financial Stability
+    try:
+        if long_term_investments is not None and total_liabilities is not None:
+            long_term_investments = float(long_term_investments)
+            total_liabilities = float(total_liabilities)
+            if total_liabilities != 0:
+                ratios['financial_stability'] = long_term_investments / total_liabilities
+            else:
+                ratios['financial_stability'] = None
+    except (ValueError, TypeError):
+        ratios['financial_stability'] = None
+    
+    # Calculate Net Asset Position
+    try:
+        if all(v is not None for v in [own_use_assets, long_term_investments, other_assets, total_liabilities]):
+            own_use_assets = float(own_use_assets)
+            long_term_investments = float(long_term_investments)
+            other_assets = float(other_assets)
+            total_liabilities = float(total_liabilities)
+            ratios['net_asset_position'] = (own_use_assets + long_term_investments + other_assets) - total_liabilities
+        else:
+            ratios['net_asset_position'] = None
+    except (ValueError, TypeError):
+        ratios['net_asset_position'] = None
+    
+    # Store Pension Position
+    try:
+        ratios['pension_position'] = float(pension_position) if pension_position is not None else None
+    except (ValueError, TypeError):
+        ratios['pension_position'] = None
+    
+    # Calculate Program Efficiency
+    try:
+        if exp_charitable is not None and exp_total is not None:
+            exp_charitable = float(exp_charitable)
+            exp_total = float(exp_total)
+            if exp_total != 0:
+                ratios['program_efficiency'] = exp_charitable / exp_total
+            else:
+                ratios['program_efficiency'] = None
+    except (ValueError, TypeError):
+        ratios['program_efficiency'] = None
+    
+    # Calculate Fundraising Efficiency
+    try:
+        if exp_fundraising is not None and inc_donations is not None:
+            exp_fundraising = float(exp_fundraising)
+            inc_donations = float(inc_donations)
+            if inc_donations != 0:
+                ratios['fundraising_efficiency'] = exp_fundraising / inc_donations
+            else:
+                ratios['fundraising_efficiency'] = None
+    except (ValueError, TypeError):
+        ratios['fundraising_efficiency'] = None
+    
+    # Calculate Income Retention
+    try:
+        if inc_total is not None and exp_total is not None:
+            inc_total = float(inc_total)
+            exp_total = float(exp_total)
+            if inc_total != 0:
+                ratios['income_retention'] = (inc_total - exp_total) / inc_total
+            else:
+                ratios['income_retention'] = None
+    except (ValueError, TypeError):
+        ratios['income_retention'] = None
+    
+    return ratios
+
+def calculate_risk_score(ratios, financial_history):
+    """Calculate a risk score based on financial ratios and history."""
+    risk_score = 0
+    risk_factors = []
+    
+    # Check Current Ratio
+    if ratios['current_ratio'] is not None:
+        try:
+            current_ratio = float(ratios['current_ratio'])
+            if current_ratio < 1.0:
+                risk_score += 2
+                risk_factors.append("Low current ratio (< 1.0)")
+        except (ValueError, TypeError):
+            pass
+    
+    # Check Net Asset Position
+    if ratios['net_asset_position'] is not None:
+        try:
+            net_asset_position = float(ratios['net_asset_position'])
+            if net_asset_position < 0:
+                risk_score += 2
+                risk_factors.append("Negative net asset position")
+        except (ValueError, TypeError):
+            pass
+    
+    # Check Pension Position
+    if ratios['pension_position'] is not None:
+        try:
+            pension_position = float(ratios['pension_position'])
+            if pension_position < 0:
+                risk_score += 1
+                risk_factors.append("Negative pension fund position")
+        except (ValueError, TypeError):
+            pass
+    
+    # Check Program Efficiency
+    if ratios['program_efficiency'] is not None:
+        try:
+            program_efficiency = float(ratios['program_efficiency'])
+            if program_efficiency < 0.65:
+                risk_score += 1
+                risk_factors.append("Low program efficiency (< 65%)")
+        except (ValueError, TypeError):
+            pass
+    
+    # Check Income Retention
+    if ratios['income_retention'] is not None:
+        try:
+            income_retention = float(ratios['income_retention'])
+            if income_retention < -0.1:  # -10% or worse
+                risk_score += 2
+                risk_factors.append("Significant negative income retention")
+        except (ValueError, TypeError):
+            pass
+    
+    # Analyze financial history trends
+    if financial_history and len(financial_history) >= 2:
+        # Sort by date
+        financial_history.sort(
+            key=lambda x: pd.to_datetime(x.get('financial_period_end_date', ''), errors='coerce') or pd.Timestamp.min,
+            reverse=True
+        )
+        
+        # Check for declining income trend
+        income_trend = [float(f.get('inc_total')) for f in financial_history if f.get('inc_total') is not None]
+        if len(income_trend) >= 2:
+            if all(income_trend[i] > income_trend[i-1] for i in range(1, len(income_trend))):
+                risk_score += 2
+                risk_factors.append("Consistent decline in income")
+        
+        # Check for expenditure exceeding income
+        for year in financial_history:
+            inc = year.get('inc_total')
+            exp = year.get('exp_total')
+            if inc is not None and exp is not None:
+                try:
+                    if float(exp) > float(inc):
+                        risk_score += 1
+                        risk_factors.append("Expenditure exceeding income")
+                        break
+                except (ValueError, TypeError):
+                    continue
+    
+    # Calculate risk level
+    if risk_score >= 6:
+        risk_level = "High"
+    elif risk_score >= 3:
+        risk_level = "Medium"
+    else:
+        risk_level = "Low"
+    
+    return {
+        'score': risk_score,
+        'level': risk_level,
+        'factors': risk_factors
+    }
+
 def process_charity_data(reg_numbers):
     """Process data for a list of charity registration numbers."""
     # Initialize list to store charity data
@@ -162,13 +358,78 @@ def process_charity_data(reg_numbers):
         # Add a small delay to avoid rate limiting
         time.sleep(0.2)
     
-    # Convert to dataframe
+        # Convert to dataframe
     df = pd.DataFrame(charity_data)
     
+    # Calculate financial health metrics for each charity
+    financial_health_data = []
+    for _, row in df.iterrows():
+        health_metrics = {}
+        
+        # Get the most recent year's data
+        year_suffix = " - Year 1"
+        
+        # Prepare financial and asset data for ratio calculation
+        financial_data = {
+            'exp_charitable_activities': row.get(f'Expenditure on Charitable Activities{year_suffix}'),
+            'exp_total': row.get(f'Total Expenditure{year_suffix}'),
+            'exp_raising_funds': row.get(f'Expenditure on Raising Funds{year_suffix}'),
+            'inc_donations_and_legacies': row.get(f'Income from Donations{year_suffix}'),
+            'inc_total': row.get(f'Total Income{year_suffix}')
+        }
+        
+        asset_data = {
+            'assets_own_use': row.get(f'Assets Own Use{year_suffix}'),
+            'assets_long_term_investment': row.get(f'Long Term Investments{year_suffix}'),
+            'assets_other_assets': row.get(f'Other Assets{year_suffix}'),
+            'assets_total_liabilities': row.get(f'Total Liabilities{year_suffix}'),
+            'defined_net_assets_pension': row.get(f'Pension Fund Assets/Liabilities{year_suffix}')
+        }
+        
+        # Calculate ratios
+        ratios = calculate_financial_ratios(financial_data, asset_data)
+        
+        # Get financial history for trend analysis
+        financial_history = []
+        for year in range(1, 6):  # Look at up to 5 years of history
+            year_suffix = f" - Year {year}"
+            if f'Total Income{year_suffix}' in row:
+                financial_history.append({
+                    'financial_period_end_date': row.get(f'Financial Period End Date{year_suffix}'),
+                    'inc_total': row.get(f'Total Income{year_suffix}'),
+                    'exp_total': row.get(f'Total Expenditure{year_suffix}')
+                })
+        
+        # Calculate risk score
+        risk_assessment = calculate_risk_score(ratios, financial_history)
+        
+        # Combine all metrics
+        health_metrics.update({
+            'Current Ratio': ratios['current_ratio'],
+            'Financial Stability Ratio': ratios['financial_stability'],
+            'Net Asset Position': ratios['net_asset_position'],
+            'Pension Fund Position': ratios['pension_position'],
+            'Program Efficiency': ratios['program_efficiency'],
+            'Fundraising Efficiency': ratios['fundraising_efficiency'],
+            'Income Retention': ratios['income_retention'],
+            'Risk Score': risk_assessment['score'],
+            'Risk Level': risk_assessment['level'],
+            'Risk Factors': '; '.join(risk_assessment['factors']) if risk_assessment['factors'] else 'None identified'
+        })
+        
+        financial_health_data.append(health_metrics)
+    
+    # Add financial health metrics to dataframe
+    health_df = pd.DataFrame(financial_health_data)
+    df = pd.concat([df, health_df], axis=1)
+    
     # Reorder columns to group data logically
-    # Start with basic details
+    # Start with basic details and risk assessment
     basic_cols = ['Charity Number', 'Organization Number', 'Charity Name', 'Registration Status', 
-                 'Registration Date', 'Address', 'Phone', 'Email', 'Website']
+                 'Registration Date', 'Risk Level', 'Risk Score', 'Risk Factors',
+                 'Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
+                 'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
+                 'Income Retention', 'Address', 'Phone', 'Email', 'Website']
     
     # Get classification columns
     class_cols = [col for col in df.columns if col.startswith('Classification')]
@@ -250,7 +511,15 @@ def export_to_excel(df):
     output.seek(0)
     return output
 
-# Main application
+    # Format numeric columns
+    numeric_cols = ['Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
+                   'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
+                   'Income Retention']
+    for col in numeric_cols:
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+        df[col] = df[col].apply(lambda x: f"{x:.2f}" if pd.notnull(x) else None)
+
+    # Main application
 def main():
     # Initialize session state for API key selection
     if 'use_secondary_key' not in st.session_state:
@@ -340,13 +609,15 @@ def main():
     # Data selection
     st.header("Data Selection")
     
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     with col1:
         include_basic = st.checkbox("Basic Details", value=True)
     with col2:
         include_financial = st.checkbox("Financial Information", value=True)
     with col3:
         include_classification = st.checkbox("Classifications", value=True)
+    with col4:
+        include_risk = st.checkbox("Risk Analysis", value=True)
     
     # Process button
     if st.button("Extract Data") and reg_numbers:
@@ -376,6 +647,20 @@ def main():
             file_name=filename,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
+        
+        # Display summary statistics
+        st.header("Risk Analysis Summary")
+        risk_summary = df['Risk Level'].value_counts()
+        st.write("Risk Level Distribution:")
+        st.write(risk_summary)
+        
+        # Display charities by risk level
+        st.subheader("High Risk Charities")
+        high_risk = df[df['Risk Level'] == 'High'][['Charity Name', 'Risk Score', 'Risk Factors']]
+        if not high_risk.empty:
+            st.dataframe(high_risk)
+        else:
+            st.write("No high-risk charities identified")
         
         # Display preview of the data
         st.header("Data Preview")

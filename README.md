@@ -1,119 +1,90 @@
-# Charity Commission Data Extractor
+# Charity Financial Health Analysis
 
-A Streamlit application that extracts data from the Charity Commission API and exports it to Excel.
+This system analyzes charity financial data to assess financial health and identify potential risks. It calculates key financial ratios and assigns risk scores based on various financial indicators.
 
-## Overview
+## Financial Ratios
 
-This application allows you to:
+The system calculates the following financial ratios:
 
-1. Input a list of charity registration numbers (either directly or via a file upload)
-2. Extract the following data from the Charity Commission API:
-   - Basic charity details (name, registration number, contact info)
-   - Financial information (income, expenditure, assets)
-   - Classification data (what they do, who they help, how they operate)
-3. Export the data to an Excel file with separate sheets for each data type
+### 1. Current Ratio (Liquidity)
+- **Formula**: Current Assets / Current Liabilities
+- **Purpose**: Measures a charity's ability to pay short-term obligations
+- **Interpretation**: 
+  - Ratio < 1.0: Potential liquidity issues
+  - Ratio ≥ 1.0: Adequate liquid assets to cover short-term liabilities
 
-## Installation
+### 2. Financial Stability Ratio
+- **Formula**: Long-term Investments / Total Liabilities
+- **Purpose**: Assesses long-term financial stability
+- **Interpretation**: Higher ratio indicates better long-term financial security
 
-1. Ensure you have Python 3.8 or higher installed
-2. Clone this repository or download the files
-3. Install the required dependencies:
+### 3. Net Asset Position
+- **Formula**: (Own Use Assets + Long Term Investments + Other Assets) - Total Liabilities
+- **Purpose**: Evaluates overall financial position
+- **Interpretation**: Negative value indicates potential financial distress
 
-```bash
-pip install -r requirements.txt
-```
+### 4. Program Efficiency
+- **Formula**: Expenditure on Charitable Activities / Total Expenditure
+- **Purpose**: Measures how much of the charity's spending goes to its charitable mission
+- **Interpretation**: 
+  - Ratio < 65%: Low program efficiency
+  - Ratio ≥ 65%: Acceptable program efficiency
 
-## Usage
+### 5. Fundraising Efficiency
+- **Formula**: Fundraising Costs / Donation Income
+- **Purpose**: Evaluates cost-effectiveness of fundraising activities
+- **Interpretation**: Lower ratio indicates more efficient fundraising
 
-1. Run the Streamlit application:
+### 6. Income Retention
+- **Formula**: (Total Income - Total Expenditure) / Total Income
+- **Purpose**: Measures financial sustainability
+- **Interpretation**: 
+  - Negative value: Spending exceeds income
+  - Positive value: Operating surplus
 
-```bash
-streamlit run charity_data_extractor.py
-```
+## Risk Assessment
 
-2. The application will open in your default web browser
-3. Input charity registration numbers using one of the following methods:
-   - Enter numbers directly in the text area (one per line)
-   - Upload a text file with charity numbers (one per line)
-4. Select which types of data you want to extract
-5. Click "Extract Data" to start the process
-6. Once processing is complete, you can:
-   - View a summary of the extracted data
-   - Preview the data in the browser
-   - Download the data as an Excel file
+The risk assessment system assigns points based on various risk factors:
 
-## API Information
+### Risk Factors (2 points each):
+1. Current Ratio < 1.0
+2. Negative Net Asset Position
+3. Significant negative income retention (< -10%)
+4. Consistent decline in income over multiple years
 
-This application uses the Charity Commission API to extract data. The API endpoints used are:
+### Risk Factors (1 point each):
+1. Negative pension fund position
+2. Low program efficiency (< 65%)
+3. Expenditure exceeding income in any year
 
-- `charitydetails/{reg_number}/{suffix}` - Basic charity details
-- `charityfinancialhistory/{reg_number}/{suffix}` - Financial information
-- `charityassetsliabilities/{reg_number}/{suffix}` - Assets and liabilities
-- `charitywhowhathow/{reg_number}/{suffix}` - Classification data
+### Risk Level Classification:
+- **High Risk**: 6 or more points
+- **Medium Risk**: 3-5 points
+- **Low Risk**: 0-2 points
 
-### API Configuration
+## Data Analysis Features
 
-The application uses API keys stored in `config.py`. A template for this file is provided as `config.py.template`. To set up:
+1. **Historical Trend Analysis**
+   - Analyzes up to 5 years of financial history
+   - Identifies consistent income decline patterns
+   - Monitors expenditure vs income trends
 
-1. Copy `config.py.template` to `config.py`
-2. Add your API keys to `config.py`:
-   ```python
-   # API Configuration
-   PRIMARY_API_KEY = "your_primary_key_here"
-   SECONDARY_API_KEY = "your_secondary_key_here"
-   ```
+2. **Financial Health Metrics**
+   - Calculates and displays all financial ratios
+   - Provides risk scores and risk factors
+   - Summarizes overall financial health
 
-The application will use the primary key by default. You can switch to the secondary key using the checkbox in the "API Configuration" section of the application. This is useful if you need to handle API rate limits or if one key becomes temporarily unavailable.
+3. **Reporting**
+   - Risk level distribution summary
+   - Detailed view of high-risk charities
+   - Comprehensive Excel export with all metrics
 
-Note: `config.py` is included in `.gitignore` to prevent accidentally committing your API keys to version control.
+## Data Quality Handling
 
-## Notes
+The system includes robust error handling for:
+- Missing financial data
+- Invalid numeric values
+- Division by zero scenarios
+- Date parsing and sorting
 
-- The application includes a small delay between API requests to avoid rate limiting
-- For large numbers of charities, the extraction process may take some time
-- The Excel file includes separate sheets for each data type
-- If you encounter API errors, check that:
-  - Your API key is correct
-  - The charity registration numbers are valid
-  - You haven't exceeded API rate limits
-
-## Data Structure
-
-The Excel file contains the following sheets:
-
-### Basic Details
-- Charity Number
-- Organization Number
-- Charity Name
-- Registration Status
-- Registration Date
-- Address
-- Phone
-- Email
-- Website
-
-### Financial Information
-- Charity Number
-- Financial Period End Date
-- Income
-- Expenditure
-- Income from Donations
-- Income from Charitable Activities
-- Income from Investments
-- Income from Other Trading
-- Income from Other
-- Total Income
-- Expenditure on Charitable Activities
-- Expenditure on Raising Funds
-- Expenditure on Other
-- Total Expenditure
-- Assets Own Use
-- Long Term Investments
-- Other Assets
-- Total Liabilities
-- Pension Fund Assets/Liabilities
-
-### Classifications
-- Charity Number
-- Classification Type
-- Classification Description
+All calculations are performed with proper type conversion and error checking to ensure reliable results even with incomplete or inconsistent data.
