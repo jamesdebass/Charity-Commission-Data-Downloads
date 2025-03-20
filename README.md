@@ -2,6 +2,38 @@
 
 This system analyzes charity financial data to assess financial health and identify potential risks. It calculates key financial ratios and assigns risk scores based on various financial indicators.
 
+## Installation
+
+1. Ensure you have Python 3.7+ installed
+2. Install required packages:
+   ```bash
+   pip install streamlit pandas requests openpyxl numpy
+   ```
+3. Set up your Charity Commission API keys:
+   - Copy `config.py.template` to `config.py`
+   - Add your API keys to `config.py`:
+     ```python
+     PRIMARY_API_KEY = "your-primary-key"
+     SECONDARY_API_KEY = "your-secondary-key"
+     ```
+
+## Usage
+
+1. Run the Streamlit application:
+   ```bash
+   streamlit run charity_data_extractor.py
+   ```
+
+2. Use the interface to:
+   - Enter charity numbers directly or upload a file
+   - Select data to include (Basic Details, Financial Information, Classifications, Risk Analysis)
+   - Click "Extract Data" to process
+   - View risk analysis summary and download Excel report
+
+3. Input File Formats:
+   - TXT file: One charity number per line
+   - CSV file: First column must contain charity numbers
+
 ## Financial Ratios
 
 The system calculates the following financial ratios:

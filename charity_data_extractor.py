@@ -63,6 +63,18 @@ def get_charity_classification(reg_number, suffix="0"):
     endpoint = f"charitywhowhathow/{reg_number}/{suffix}"
     return make_api_request(endpoint)
 
+# Function to get local authority data
+def get_charity_local_authorities(reg_number, suffix="0"):
+    """Get local authority information for a charity."""
+    endpoint = f"charityaoolocalauthority/{reg_number}/{suffix}"
+    return make_api_request(endpoint)
+
+# Function to get region data
+def get_charity_regions(reg_number, suffix="0"):
+    """Get region information for a charity."""
+    endpoint = f"charityaooregion/{reg_number}/{suffix}"
+    return make_api_request(endpoint)
+
 # Function to process charity data
 def calculate_financial_ratios(financial_data, asset_data):
     """Calculate financial health ratios for a charity."""
@@ -285,12 +297,32 @@ def process_charity_data(reg_numbers):
                 'Charity Name': details.get('charity_name'),
                 'Registration Status': details.get('reg_status'),
                 'Registration Date': details.get('date_of_registration'),
-                'Address': f"{details.get('address_line_one', '')} {details.get('address_line_two', '')} {details.get('address_post_code', '')}",
+                'Address': f"{details.get('address_line_one', '')} {details.get('address_line_two', '')}".strip(),
+                'Postcode': details.get('address_post_code', ''),
+                'County': details.get('address_line_three', ''),
+                'Operating Areas': '',
+                'Metropolitan Counties': '',
                 'Phone': details.get('phone'),
                 'Email': details.get('email'),
                 'Website': details.get('web')
             })
         
+        # Get local authority data
+        local_authorities = get_charity_local_authorities(reg_number)
+        if local_authorities:
+            # Get unique local authorities and metropolitan counties
+            areas = []
+            metro_counties = set()
+            
+            for la in local_authorities:
+                if la.get('local_authority'):
+                    areas.append(la.get('local_authority'))
+                if la.get('metropolitan_county'):
+                    metro_counties.add(la.get('metropolitan_county'))
+            
+            charity_record['Operating Areas'] = '; '.join(sorted(areas))
+            charity_record['Metropolitan Counties'] = '; '.join(sorted(metro_counties))
+
         # Get classification data
         classifications = get_charity_classification(reg_number)
         if classifications:
@@ -429,7 +461,7 @@ def process_charity_data(reg_numbers):
                  'Registration Date', 'Risk Level', 'Risk Score', 'Risk Factors',
                  'Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
                  'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
-                 'Income Retention', 'Address', 'Phone', 'Email', 'Website']
+                 'Income Retention', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website']
     
     # Get classification columns
     class_cols = [col for col in df.columns if col.startswith('Classification')]
