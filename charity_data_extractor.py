@@ -161,17 +161,17 @@ def calculate_financial_ratios(financial_data, asset_data):
     except (ValueError, TypeError):
         ratios['fundraising_efficiency'] = None
     
-    # Calculate Income Retention
+    # Calculate Surplus Percentage
     try:
         if inc_total is not None and exp_total is not None:
             inc_total = float(inc_total)
             exp_total = float(exp_total)
             if inc_total != 0:
-                ratios['income_retention'] = (inc_total - exp_total) / inc_total
+                ratios['surplus_percentage'] = (inc_total - exp_total) / inc_total
             else:
-                ratios['income_retention'] = None
+                ratios['surplus_percentage'] = None
     except (ValueError, TypeError):
-        ratios['income_retention'] = None
+        ratios['surplus_percentage'] = None
     
     return ratios
 
@@ -210,23 +210,14 @@ def calculate_risk_score(ratios, financial_history):
         except (ValueError, TypeError):
             pass
     
-    # Check Program Efficiency
-    if ratios['program_efficiency'] is not None:
-        try:
-            program_efficiency = float(ratios['program_efficiency'])
-            if program_efficiency < 0.65:
-                risk_score += 1
-                risk_factors.append("Low program efficiency (< 65%)")
-        except (ValueError, TypeError):
-            pass
     
-    # Check Income Retention
-    if ratios['income_retention'] is not None:
+    # Check Surplus Percentage
+    if ratios['surplus_percentage'] is not None:
         try:
-            income_retention = float(ratios['income_retention'])
-            if income_retention < -0.1:  # -10% or worse
+            surplus_percentage = float(ratios['surplus_percentage'])
+            if surplus_percentage < -0.1:  # -10% or worse
                 risk_score += 2
-                risk_factors.append("Significant negative income retention")
+                risk_factors.append("Significant negative surplus percentage")
         except (ValueError, TypeError):
             pass
     
@@ -341,18 +332,13 @@ def calculate_risk_score(ratios, financial_history):
             except (ValueError, TypeError):
                 continue
 
-        if len(asset_trend) >= 2 and len(investment_trend) >= 2 and len(liability_trend) >= 2:
+        if len(asset_trend) >= 2 and len(liability_trend) >= 2:
             asset_increase = asset_trend[0] - asset_trend[1]
-            investment_decrease = investment_trend[1] - investment_trend[0]
             liability_increase = liability_trend[0] - liability_trend[1]
             
-            if asset_increase > 0:  # Fixed assets increased
-                if liability_increase > 0 and liability_increase >= asset_increase * 0.5:  # Significant borrowing
-                    risk_score += 2
-                    risk_factors.append(f"Asset investment funded by borrowing (£{liability_increase:,.0f} increase in liabilities)")
-                elif investment_decrease > 0 and investment_decrease >= asset_increase * 0.5:  # Using investments
-                    risk_score += 1
-                    risk_factors.append(f"Asset investment funded by reducing investments (£{investment_decrease:,.0f} decrease)")
+            if asset_increase > 0 and liability_increase > 0 and liability_increase >= asset_increase * 0.5:  # Fixed assets increased with borrowing
+                risk_score += 2
+                risk_factors.append(f"Asset investment funded by borrowing (£{liability_increase:,.0f} increase in liabilities)")
 
         # Calculate risk level with new thresholds
         if risk_score >= 8:
@@ -544,7 +530,7 @@ def process_charity_data(reg_numbers):
             'Pension Fund Position': ratios['pension_position'],
             'Program Efficiency': ratios['program_efficiency'],
             'Fundraising Efficiency': ratios['fundraising_efficiency'],
-            'Income Retention': ratios['income_retention'],
+            'Surplus %': ratios['surplus_percentage'],
             'Risk Score': risk_assessment['score'],
             'Risk Level': risk_assessment['level'],
             'Risk Factors': '; '.join(risk_assessment['factors']) if risk_assessment['factors'] else 'None identified'
@@ -562,7 +548,7 @@ def process_charity_data(reg_numbers):
                  'Registration Date', 'Risk Level', 'Risk Score', 'Risk Factors',
                  'Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
                  'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
-                 'Income Retention', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website']
+                 'Surplus %', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website']
     
     # Get classification columns
     class_cols = [col for col in df.columns if col.startswith('Classification')]
@@ -615,7 +601,7 @@ def export_to_excel(df):
                 '3. Net Asset Position',
                 '4. Program Efficiency',
                 '5. Fundraising Efficiency',
-                '6. Income Retention',
+                '6. Surplus %',
                 '7. Compound Annual Growth Rate (CAGR)',
                 '8. Donation Materiality',
                 '9. Asset Investment Analysis'
@@ -731,7 +717,7 @@ def export_to_excel(df):
     # Format numeric columns
     numeric_cols = ['Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
                    'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
-                   'Income Retention']
+                   'Surplus %']
     for col in numeric_cols:
         df[col] = pd.to_numeric(df[col], errors='coerce')
         df[col] = df[col].apply(lambda x: f"{x:.2f}" if pd.notnull(x) else None)
@@ -863,7 +849,8 @@ def main():
             label="Download Excel File",
             data=excel_data,
             file_name=filename,
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary"  # Makes the button green
         )
         
         # Display summary statistics
@@ -919,11 +906,11 @@ def main():
                 if not pension.empty:
                     st.dataframe(pension.style.format({'Pension Fund Position': '{:,.0f}'}))
                 
-                st.subheader("Lowest Income Retention")
-                income_ret = df[['Charity Name', 'Income Retention']].dropna()
-                income_ret = income_ret.sort_values('Income Retention').head(5)
-                if not income_ret.empty:
-                    st.dataframe(income_ret.style.format({'Income Retention': '{:.1%}'}))
+                st.subheader("Lowest Surplus %")
+                surplus_pct = df[['Charity Name', 'Surplus %']].dropna()
+                surplus_pct = surplus_pct.sort_values('Surplus %').head(5)
+                if not surplus_pct.empty:
+                    st.dataframe(surplus_pct.style.format({'Surplus %': '{:.1%}'}))
 
         # Risk Trends Section
         with st.expander("Risk Trends", expanded=True):
