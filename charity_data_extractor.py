@@ -711,23 +711,38 @@ def export_to_excel(df):
         for cell in worksheet[1]:
             cell.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical='center')
         
-        # Auto-adjust column widths and apply formatting
+        # Set column widths and apply formatting
         for idx, col in enumerate(df.columns, start=1):  # Excel columns start at 1
             col_letter = get_column_letter(idx)
             
-            # Get column width
-            max_length = max(
-                df[col].astype(str).apply(len).max(),  # max length of values
-                len(str(col))  # length of column name
-            )
-            # Set column width (min 10, max 50)
-            worksheet.column_dimensions[col_letter].width = max(min(max_length + 2, 50), 10)
+            # Standardized column widths for specific metrics
+            if col in ['Current Ratio', 'Financial Stability Ratio', 'Net Asset Position', 
+                      'Fundraising Efficiency', 'Surplus %', 'Pension Fund Position']:
+                worksheet.column_dimensions[col_letter].width = 10
+            else:
+                # Auto-adjust other column widths
+                max_length = max(
+                    df[col].astype(str).apply(len).max(),  # max length of values
+                    len(str(col))  # length of column name
+                )
+                # Set column width (min 10, max 50)
+                worksheet.column_dimensions[col_letter].width = max(min(max_length + 2, 50), 10)
             
             # Format Charity Number as text
             if col == 'Charity Number':
                 for cell in worksheet[col_letter][1:]:  # Skip header row
                     if cell.value:
                         cell.number_format = '@'  # Format as text
+            
+            # Format Current Ratio with 2 decimals
+            elif col == 'Current Ratio':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '0.00'  # 2 decimal places
+                        except (ValueError, TypeError):
+                            pass
             
             # Format Financial Stability Ratio with 2 decimals
             elif col == 'Financial Stability Ratio':
@@ -736,6 +751,26 @@ def export_to_excel(df):
                         try:
                             cell.value = float(cell.value)
                             cell.number_format = '0.00'  # 2 decimal places
+                        except (ValueError, TypeError):
+                            pass
+            
+            # Format Net Asset Position with commas
+            elif col == 'Net Asset Position':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '#,##0'  # Comma format
+                        except (ValueError, TypeError):
+                            pass
+            
+            # Format Pension Fund Position with commas
+            elif col == 'Pension Fund Position':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '#,##0'  # Comma format
                         except (ValueError, TypeError):
                             pass
             
@@ -760,7 +795,7 @@ def export_to_excel(df):
                             pass
             
             # Apply number format to other numeric columns
-            elif any(keyword in col for keyword in ['Income', 'Expenditure', 'Assets', 'Liabilities', 'Pension']):
+            elif any(keyword in col for keyword in ['Income', 'Expenditure', 'Assets', 'Liabilities']):
                 for cell in worksheet[col_letter][1:]:  # Skip header row
                     if cell.value:  # Only format cells with values
                         try:
