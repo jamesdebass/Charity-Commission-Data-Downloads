@@ -34,3 +34,4 @@ ENV/
 # Application specific
 config.py
 *.xlsx
+*.csv
