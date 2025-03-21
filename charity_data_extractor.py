@@ -5,6 +5,7 @@ import numpy as np
 import io
 import time
 from datetime import datetime
+import openpyxl.styles
 
 st.set_page_config(page_title="Charity Commission Data Extractor", layout="wide")
 
@@ -308,10 +309,22 @@ def calculate_risk_score(ratios, financial_history):
         if len(donation_trend) >= 2:
             latest_donations = donation_trend[0]
             prev_donations = donation_trend[1]
-            if prev_donations > 0 and latest_donations > prev_donations * 1.5:  # 50% increase
+            # Get total income for materiality check
+            latest_total_income = float(financial_history[0].get('inc_total', 0))
+            prev_total_income = float(financial_history[1].get('inc_total', 0))
+            
+            # Only consider significant donations (>5% of total income) and minimum amount of £10,000
+            if (prev_donations > 0 and latest_donations > prev_donations * 1.5  # 50% increase
+                and latest_donations >= 10000  # Minimum amount threshold
+                and (latest_donations / latest_total_income) >= 0.05):  # Materiality threshold
                 risk_score += 2
                 increase_pct = ((latest_donations - prev_donations) / prev_donations) * 100
-                risk_factors.append(f"Significant increase in donations ({increase_pct:.0f}% year-on-year)")
+                donation_pct = (latest_donations / latest_total_income) * 100
+                risk_factors.append(
+                    f"Significant increase in donations: {increase_pct:.0f}% increase "
+                    f"(£{prev_donations:,.0f} to £{latest_donations:,.0f}, "
+                    f"{donation_pct:.1f}% of total income)"
+                )
 
         # Check for asset investment patterns
         asset_trend = []
@@ -513,7 +526,11 @@ def process_charity_data(reg_numbers):
                 financial_history.append({
                     'financial_period_end_date': row.get(f'Financial Period End Date{year_suffix}'),
                     'inc_total': row.get(f'Total Income{year_suffix}'),
-                    'exp_total': row.get(f'Total Expenditure{year_suffix}')
+                    'exp_total': row.get(f'Total Expenditure{year_suffix}'),
+                    'inc_donations_and_legacies': row.get(f'Income from Donations{year_suffix}'),
+                    'assets_own_use': row.get(f'Assets Own Use{year_suffix}'),
+                    'assets_long_term_investment': row.get(f'Long Term Investments{year_suffix}'),
+                    'assets_total_liabilities': row.get(f'Total Liabilities{year_suffix}')
                 })
         
         # Calculate risk score
@@ -587,10 +604,94 @@ def export_to_excel(df):
     
     # Create Excel writer
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
-        # Write dataframe to Excel
+        # Write main data to Excel
         df.to_excel(writer, sheet_name='Charity Data', index=False)
         
-        # Get the worksheet
+        # Create Financial Ratios explanation sheet
+        ratios_data = {
+            'Ratio': [
+                '1. Current Ratio (Liquidity)',
+                '2. Financial Stability Ratio',
+                '3. Net Asset Position',
+                '4. Program Efficiency',
+                '5. Fundraising Efficiency',
+                '6. Income Retention',
+                '7. Compound Annual Growth Rate (CAGR)',
+                '8. Donation Materiality',
+                '9. Asset Investment Analysis'
+            ],
+            'Formula': [
+                'Current Assets / Current Liabilities',
+                'Long-term Investments / Total Liabilities',
+                '(Own Use Assets + Long Term Investments + Other Assets) - Total Liabilities',
+                'Expenditure on Charitable Activities / Total Expenditure',
+                'Fundraising Costs / Donation Income',
+                '(Total Income - Total Expenditure) / Total Income',
+                '(Final Value/Initial Value)^(1/n) - 1',
+                'Donation Amount / Total Income',
+                'Changes in Fixed Assets vs Changes in Liabilities or Investments'
+            ],
+            'Purpose': [
+                'Measures a charity\'s ability to pay short-term obligations',
+                'Assesses long-term financial stability',
+                'Evaluates overall financial position',
+                'Measures how much of the charity\'s spending goes to its charitable mission',
+                'Evaluates cost-effectiveness of fundraising activities',
+                'Measures ability to maintain or grow financial resources',
+                'Measures consistent growth rate over multiple years',
+                'Assesses significance of donation income',
+                'Identifies how asset growth is funded'
+            ],
+            'Interpretation': [
+                'Ratio < 1.0: Potential liquidity issues\nRatio ≥ 1.0: Adequate liquid assets to cover short-term liabilities',
+                'Higher ratio indicates better long-term financial security',
+                'Negative value indicates potential financial distress',
+                'Ratio < 65%: Low program efficiency\nRatio ≥ 65%: Acceptable program efficiency',
+                'Lower ratio indicates more efficient fundraising',
+                'Negative value indicates operating deficit\nPositive value indicates surplus',
+                'CAGR < 2.5%: Low growth rate\nCAGR ≥ 2.5%: Acceptable growth',
+                'Must be ≥ 5% of income and ≥ £10,000 to be considered material',
+                'Borrowing or reducing investments by ≥ 50% of asset increase indicates potential risk'
+            ],
+            'Risk Points': [
+                '2 points if ratio < 1.0',
+                'No direct points, supports overall analysis',
+                '2 points if negative',
+                '1 point if < 65%',
+                'No direct points, supports overall analysis',
+                '2 points if < -10%',
+                '2 points if < 2.5%',
+                '2 points if > 50% increase in material donations',
+                '2 points if funded by borrowing, 1 point if funded by reducing investments'
+            ]
+        }
+        
+        # Convert to DataFrame and write to new sheet
+        ratios_df = pd.DataFrame(ratios_data)
+        ratios_df.to_excel(writer, sheet_name='Financial Ratios', index=False)
+        
+        # Format the Financial Ratios sheet
+        worksheet_ratios = writer.sheets['Financial Ratios']
+        for idx, col in enumerate(['A', 'B', 'C', 'D', 'E'], 1):
+            # Set column width
+            worksheet_ratios.column_dimensions[col].width = 40
+            
+            # Set wrap text for all cells in column
+            for cell in worksheet_ratios[col][1:]:  # Skip header row
+                if cell.value:
+                    cell.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical='top')
+        
+        # Format header row
+        for cell in worksheet_ratios[1]:
+            cell.font = openpyxl.styles.Font(bold=True)
+            cell.fill = openpyxl.styles.PatternFill(start_color='E0E0E0', end_color='E0E0E0', fill_type='solid')
+        
+        # Adjust row heights
+        for row in worksheet_ratios.rows:
+            max_length = max(len(str(cell.value).split('\n')) for cell in row if cell.value)
+            worksheet_ratios.row_dimensions[row[0].row].height = max_length * 15
+        
+        # Get the main data worksheet
         worksheet = writer.sheets['Charity Data']
         
         # Auto-adjust column widths and apply formatting
@@ -655,7 +756,8 @@ def main():
     # Option to input charity numbers directly or upload a file
     input_method = st.radio(
         "Choose input method:",
-        ("Enter charity numbers", "Upload a file")
+        ("Upload a file", "Enter charity numbers"),
+        index=0  # Default to "Upload a file"
     )
     
     reg_numbers = []
@@ -731,7 +833,7 @@ def main():
     with col2:
         include_financial = st.checkbox("Financial Information", value=True)
     with col3:
-        include_classification = st.checkbox("Classifications", value=True)
+        include_classification = st.checkbox("Classifications", value=False)  # Default to unchecked
     with col4:
         include_risk = st.checkbox("Risk Analysis", value=True)
     
@@ -852,27 +954,98 @@ def main():
             cagr = df[['Charity Name', 'CAGR']].dropna()
             cagr = cagr.sort_values('CAGR').head(5)
 
-            # Donation increases
-            df['Donation Increase'] = df['Risk Factors'].apply(
-                lambda x: extract_metric(str(x), r"Significant increase in donations \((\d+)% year-on-year\)", float) if pd.notnull(x) else None
-            )
-            donation_increases = df[['Charity Name', 'Donation Increase']].dropna()
-            donation_increases = donation_increases.sort_values('Donation Increase', ascending=False).head(5)
+            # Calculate year-over-year changes for each charity
+            def calculate_yoy_change(values):
+                if len(values) >= 2:
+                    current = values[0]
+                    previous = values[1]
+                    if previous and current and float(previous) > 0:
+                        return ((float(current) - float(previous)) / float(previous)) * 100
+                return None
 
-            # Asset investment patterns
-            df['Liability Increase'] = df['Risk Factors'].apply(
-                lambda x: extract_metric(str(x), r"Asset investment funded by borrowing \(£([\d,]+) increase", float) if pd.notnull(x) else None
-            )
-            liability_increases = df[['Charity Name', 'Liability Increase']].dropna()
-            liability_increases = liability_increases.sort_values('Liability Increase', ascending=False).head(5)
+            # Process donation increases with materiality check
+            donation_changes = []
+            for idx, row in df.iterrows():
+                donations = []
+                total_income = []
+                for year in range(1, 6):
+                    year_suffix = f" - Year {year}"
+                    donation = row.get(f'Income from Donations{year_suffix}')
+                    income = row.get(f'Total Income{year_suffix}')
+                    if donation and income:
+                        donations.append(float(donation))
+                        total_income.append(float(income))
+                
+                if len(donations) >= 2 and len(total_income) >= 2:
+                    change = calculate_yoy_change(donations)
+                    if (change 
+                        and change > 50  # 50% increase threshold
+                        and donations[0] >= 10000  # Minimum amount threshold
+                        and (donations[0] / total_income[0]) >= 0.05):  # Materiality threshold
+                        donation_changes.append({
+                            'Charity Name': row['Charity Name'],
+                            'Donation Increase': change,
+                            'Current Donations': donations[0],
+                            'Previous Donations': donations[1],
+                            'Donation Percentage': (donations[0] / total_income[0]) * 100
+                        })
+            
+            donation_increases = pd.DataFrame(donation_changes)
+            if not donation_increases.empty:
+                donation_increases = donation_increases.sort_values('Donation Increase', ascending=False).head(5)
 
-            df['Investment Decrease'] = df['Risk Factors'].apply(
-                lambda x: extract_metric(str(x), r"Asset investment funded by reducing investments \(£([\d,]+) decrease\)", float) if pd.notnull(x) else None
-            )
-            investment_decreases = df[['Charity Name', 'Investment Decrease']].dropna()
-            investment_decreases = investment_decreases.sort_values('Investment Decrease', ascending=False).head(5)
+            # Process asset investment patterns
+            asset_changes = []
+            for idx, row in df.iterrows():
+                assets = []
+                investments = []
+                liabilities = []
+                for year in range(1, 6):
+                    year_suffix = f" - Year {year}"
+                    asset = row.get(f'Assets Own Use{year_suffix}')
+                    investment = row.get(f'Long Term Investments{year_suffix}')
+                    liability = row.get(f'Total Liabilities{year_suffix}')
+                    if all(v is not None for v in [asset, investment, liability]):
+                        assets.append(float(asset))
+                        investments.append(float(investment))
+                        liabilities.append(float(liability))
+                
+                if len(assets) >= 2 and len(investments) >= 2 and len(liabilities) >= 2:
+                    asset_increase = assets[0] - assets[1]
+                    investment_decrease = investments[1] - investments[0]
+                    liability_increase = liabilities[0] - liabilities[1]
+                    
+                    if asset_increase > 0:
+                        if liability_increase > 0 and liability_increase >= asset_increase * 0.5:
+                            asset_changes.append({
+                                'Charity Name': row['Charity Name'],
+                                'Liability Increase': liability_increase,
+                                'Type': 'borrowing'
+                            })
+                        elif investment_decrease > 0 and investment_decrease >= asset_increase * 0.5:
+                            asset_changes.append({
+                                'Charity Name': row['Charity Name'],
+                                'Investment Decrease': investment_decrease,
+                                'Type': 'investment'
+                            })
 
-            col1, col2 = st.columns(2)
+            # Split and sort asset changes
+            liability_increases = pd.DataFrame([
+                {'Charity Name': change['Charity Name'], 'Liability Increase': change['Liability Increase']}
+                for change in asset_changes if change['Type'] == 'borrowing'
+            ])
+            if not liability_increases.empty:
+                liability_increases = liability_increases.sort_values('Liability Increase', ascending=False).head(5)
+
+            investment_decreases = pd.DataFrame([
+                {'Charity Name': change['Charity Name'], 'Investment Decrease': change['Investment Decrease']}
+                for change in asset_changes if change['Type'] == 'investment'
+            ])
+            if not investment_decreases.empty:
+                investment_decreases = investment_decreases.sort_values('Investment Decrease', ascending=False).head(5)
+
+            # Display metrics in columns
+            col1, col2, col3 = st.columns(3)
             
             with col1:
                 st.subheader("Longest Net Asset Reduction")
@@ -882,23 +1055,33 @@ def main():
                 st.subheader("Lowest Income Growth Rate")
                 if not cagr.empty:
                     st.dataframe(cagr.style.format({'CAGR': '{:.1f}%'}))
-                
-                st.subheader("Highest Donation Increases")
-                if not donation_increases.empty:
-                    st.dataframe(donation_increases.style.format({'Donation Increase': '{:.0f}%'}))
             
             with col2:
                 st.subheader("Highest Deficit Years Percentage")
                 if not deficit_years.empty:
                     st.dataframe(deficit_years.style.format({'Deficit Years Percentage': '{}%'}))
                 
-                st.subheader("Asset Investment Funded by Borrowing")
+                st.subheader("Significant Donation Increases")
+                if not donation_increases.empty:
+                    st.dataframe(donation_increases.style.format({
+                        'Donation Increase': '{:.0f}%',
+                        'Current Donations': '£{:,.0f}',
+                        'Previous Donations': '£{:,.0f}',
+                        'Donation Percentage': '{:.1f}% of income'
+                    }))
+            
+            with col3:
+                st.subheader("Asset Investment by Borrowing")
                 if not liability_increases.empty:
                     st.dataframe(liability_increases.style.format({'Liability Increase': '£{:,.0f}'}))
+                else:
+                    st.write("No instances found")
                 
-                st.subheader("Asset Investment Funded by Reducing Investments")
+                st.subheader("Asset Investment by Investment Reduction")
                 if not investment_decreases.empty:
                     st.dataframe(investment_decreases.style.format({'Investment Decrease': '£{:,.0f}'}))
+                else:
+                    st.write("No instances found")
 
         # Display preview of the data
         st.header("Data Preview")
