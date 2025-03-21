@@ -547,7 +547,7 @@ def process_charity_data(reg_numbers):
     basic_cols = ['Charity Number', 'Organization Number', 'Charity Name', 'Registration Status', 
                  'Registration Date', 'Risk Level', 'Risk Score', 'Risk Factors',
                  'Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
-                 'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
+                 'Pension Fund Position', 'Fundraising Efficiency',
                  'Surplus %', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website']
     
     # Get classification columns
@@ -582,6 +582,14 @@ def export_to_excel(df):
     # Create a copy of the dataframe to avoid modifying the original
     df = df.copy()
     
+    # Sort by Risk Score (high to low)
+    if 'Risk Score' in df.columns:
+        df = df.sort_values('Risk Score', ascending=False)
+    
+    # Remove Program Efficiency column if it exists
+    if 'Program Efficiency' in df.columns:
+        df = df.drop(columns=['Program Efficiency'])
+    
     # Convert date columns to datetime and format as dd-mmm-yyyy
     date_columns = ['Registration Date'] + [col for col in df.columns if 'Period End Date' in col]
     for col in date_columns:
@@ -599,29 +607,26 @@ def export_to_excel(df):
                 '1. Current Ratio (Liquidity)',
                 '2. Financial Stability Ratio',
                 '3. Net Asset Position',
-                '4. Program Efficiency',
-                '5. Fundraising Efficiency',
-                '6. Surplus %',
-                '7. Compound Annual Growth Rate (CAGR)',
-                '8. Donation Materiality',
-                '9. Asset Investment Analysis'
+                '4. Fundraising Efficiency',
+                '5. Surplus %',
+                '6. Compound Annual Growth Rate (CAGR)',
+                '7. Donation Materiality',
+                '8. Asset Investment Analysis'
             ],
             'Formula': [
                 'Current Assets / Current Liabilities',
                 'Long-term Investments / Total Liabilities',
                 '(Own Use Assets + Long Term Investments + Other Assets) - Total Liabilities',
-                'Expenditure on Charitable Activities / Total Expenditure',
                 'Fundraising Costs / Donation Income',
                 '(Total Income - Total Expenditure) / Total Income',
                 '(Final Value/Initial Value)^(1/n) - 1',
                 'Donation Amount / Total Income',
-                'Changes in Fixed Assets vs Changes in Liabilities or Investments'
+                'Changes in Fixed Assets vs Changes in Liabilities'
             ],
             'Purpose': [
                 'Measures a charity\'s ability to pay short-term obligations',
                 'Assesses long-term financial stability',
                 'Evaluates overall financial position',
-                'Measures how much of the charity\'s spending goes to its charitable mission',
                 'Evaluates cost-effectiveness of fundraising activities',
                 'Measures ability to maintain or grow financial resources',
                 'Measures consistent growth rate over multiple years',
@@ -632,23 +637,21 @@ def export_to_excel(df):
                 'Ratio < 1.0: Potential liquidity issues\nRatio ≥ 1.0: Adequate liquid assets to cover short-term liabilities',
                 'Higher ratio indicates better long-term financial security',
                 'Negative value indicates potential financial distress',
-                'Ratio < 65%: Low program efficiency\nRatio ≥ 65%: Acceptable program efficiency',
                 'Lower ratio indicates more efficient fundraising',
                 'Negative value indicates operating deficit\nPositive value indicates surplus',
                 'CAGR < 2.5%: Low growth rate\nCAGR ≥ 2.5%: Acceptable growth',
                 'Must be ≥ 5% of income and ≥ £10,000 to be considered material',
-                'Borrowing or reducing investments by ≥ 50% of asset increase indicates potential risk'
+                'Borrowing by ≥ 50% of asset increase indicates potential risk'
             ],
             'Risk Points': [
                 '2 points if ratio < 1.0',
                 'No direct points, supports overall analysis',
                 '2 points if negative',
-                '1 point if < 65%',
                 'No direct points, supports overall analysis',
                 '2 points if < -10%',
                 '2 points if < 2.5%',
                 '2 points if > 50% increase in material donations',
-                '2 points if funded by borrowing, 1 point if funded by reducing investments'
+                '2 points if funded by borrowing'
             ]
         }
         
@@ -663,7 +666,7 @@ def export_to_excel(df):
             worksheet_ratios.column_dimensions[col].width = 40
             
             # Set wrap text for all cells in column
-            for cell in worksheet_ratios[col][1:]:  # Skip header row
+            for cell in worksheet_ratios[col]:  # Include header row
                 if cell.value:
                     cell.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical='top')
         
@@ -679,6 +682,34 @@ def export_to_excel(df):
         
         # Get the main data worksheet
         worksheet = writer.sheets['Charity Data']
+        
+        # Format as a table with minimal styling
+        from openpyxl.worksheet.table import Table, TableStyleInfo
+        
+        # Get the dimensions of the data
+        data_rows = len(df) + 1  # +1 for header
+        data_cols = len(df.columns)
+        table_ref = f"A1:{get_column_letter(data_cols)}{data_rows}"
+        
+        # Create a table
+        table = Table(displayName="CharityData", ref=table_ref)
+        
+        # Add a default style (minimal)
+        style = TableStyleInfo(
+            name="TableStyleLight1", 
+            showFirstColumn=False,
+            showLastColumn=False, 
+            showRowStripes=True, 
+            showColumnStripes=False
+        )
+        table.tableStyleInfo = style
+        
+        # Add the table to the worksheet
+        worksheet.add_table(table)
+        
+        # Apply text wrapping to header row
+        for cell in worksheet[1]:
+            cell.alignment = openpyxl.styles.Alignment(wrap_text=True, vertical='center')
         
         # Auto-adjust column widths and apply formatting
         for idx, col in enumerate(df.columns, start=1):  # Excel columns start at 1
@@ -698,7 +729,37 @@ def export_to_excel(df):
                     if cell.value:
                         cell.number_format = '@'  # Format as text
             
-            # Apply number format to numeric columns
+            # Format Financial Stability Ratio with 2 decimals
+            elif col == 'Financial Stability Ratio':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '0.00'  # 2 decimal places
+                        except (ValueError, TypeError):
+                            pass
+            
+            # Format Fundraising Efficiency with 2 decimals
+            elif col == 'Fundraising Efficiency':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '0.00'  # 2 decimal places
+                        except (ValueError, TypeError):
+                            pass
+            
+            # Format Surplus % as percentage with 2 decimals
+            elif col == 'Surplus %':
+                for cell in worksheet[col_letter][1:]:  # Skip header row
+                    if cell.value:
+                        try:
+                            cell.value = float(cell.value)
+                            cell.number_format = '0.00%'  # Percentage with 2 decimal places
+                        except (ValueError, TypeError):
+                            pass
+            
+            # Apply number format to other numeric columns
             elif any(keyword in col for keyword in ['Income', 'Expenditure', 'Assets', 'Liabilities', 'Pension']):
                 for cell in worksheet[col_letter][1:]:  # Skip header row
                     if cell.value:  # Only format cells with values
@@ -887,11 +948,7 @@ def main():
                 if not net_asset.empty:
                     st.dataframe(net_asset.style.format({'Net Asset Position': '{:,.0f}'}))
                 
-                st.subheader("Lowest Program Efficiency")
-                program_eff = df[['Charity Name', 'Program Efficiency']].dropna()
-                program_eff = program_eff.sort_values('Program Efficiency').head(5)
-                if not program_eff.empty:
-                    st.dataframe(program_eff.style.format({'Program Efficiency': '{:.1%}'}))
+                # Program Efficiency removed as requested
             
             with col2:
                 st.subheader("Lowest Financial Stability")
