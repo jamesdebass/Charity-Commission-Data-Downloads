@@ -290,19 +290,64 @@ def calculate_risk_score(ratios, financial_history):
                 
                 if first_year > 0 and last_year > 0:
                     cagr = (pow(last_year / first_year, 1/years) - 1) * 100
-                    if cagr < 5:
+                    if cagr < 2.5:
                         risk_score += 2
                         risk_factors.append(f"Low income growth rate ({cagr:.1f}% CAGR)")
             except (ValueError, TypeError):
                 pass
     
-    # Calculate risk level with new thresholds
-    if risk_score >= 8:
-        risk_level = "High"
-    elif risk_score >= 4:
-        risk_level = "Medium"
-    else:
-        risk_level = "Low"
+        # Check for significant increase in donations
+        donation_trend = []
+        for year in financial_history:
+            try:
+                inc_donations = float(year.get('inc_donations_and_legacies', 0))
+                donation_trend.append(inc_donations)
+            except (ValueError, TypeError):
+                continue
+        
+        if len(donation_trend) >= 2:
+            latest_donations = donation_trend[0]
+            prev_donations = donation_trend[1]
+            if prev_donations > 0 and latest_donations > prev_donations * 1.5:  # 50% increase
+                risk_score += 2
+                increase_pct = ((latest_donations - prev_donations) / prev_donations) * 100
+                risk_factors.append(f"Significant increase in donations ({increase_pct:.0f}% year-on-year)")
+
+        # Check for asset investment patterns
+        asset_trend = []
+        investment_trend = []
+        liability_trend = []
+        for year in financial_history:
+            try:
+                own_use = float(year.get('assets_own_use', 0))
+                long_term = float(year.get('assets_long_term_investment', 0))
+                liabilities = float(year.get('assets_total_liabilities', 0))
+                asset_trend.append(own_use)
+                investment_trend.append(long_term)
+                liability_trend.append(liabilities)
+            except (ValueError, TypeError):
+                continue
+
+        if len(asset_trend) >= 2 and len(investment_trend) >= 2 and len(liability_trend) >= 2:
+            asset_increase = asset_trend[0] - asset_trend[1]
+            investment_decrease = investment_trend[1] - investment_trend[0]
+            liability_increase = liability_trend[0] - liability_trend[1]
+            
+            if asset_increase > 0:  # Fixed assets increased
+                if liability_increase > 0 and liability_increase >= asset_increase * 0.5:  # Significant borrowing
+                    risk_score += 2
+                    risk_factors.append(f"Asset investment funded by borrowing (£{liability_increase:,.0f} increase in liabilities)")
+                elif investment_decrease > 0 and investment_decrease >= asset_increase * 0.5:  # Using investments
+                    risk_score += 1
+                    risk_factors.append(f"Asset investment funded by reducing investments (£{investment_decrease:,.0f} decrease)")
+
+        # Calculate risk level with new thresholds
+        if risk_score >= 8:
+            risk_level = "High"
+        elif risk_score >= 4:
+            risk_level = "Medium"
+        else:
+            risk_level = "Low"
     
     return {
         'score': risk_score,
@@ -732,7 +777,129 @@ def main():
             st.dataframe(high_risk)
         else:
             st.write("No high-risk charities identified")
+
+        # Display Top 5 Risk Metrics
+        st.header("Top 5 Risk Metrics")
         
+        # Financial Ratios Section
+        with st.expander("Financial Ratios", expanded=True):
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.subheader("Lowest Current Ratio")
+                current_ratio = df[['Charity Name', 'Current Ratio']].dropna()
+                current_ratio = current_ratio.sort_values('Current Ratio').head(5)
+                if not current_ratio.empty:
+                    st.dataframe(current_ratio.style.format({'Current Ratio': '{:.2f}'}))
+                
+                st.subheader("Most Negative Net Asset Position")
+                net_asset = df[['Charity Name', 'Net Asset Position']].dropna()
+                net_asset = net_asset.sort_values('Net Asset Position').head(5)
+                if not net_asset.empty:
+                    st.dataframe(net_asset.style.format({'Net Asset Position': '{:,.0f}'}))
+                
+                st.subheader("Lowest Program Efficiency")
+                program_eff = df[['Charity Name', 'Program Efficiency']].dropna()
+                program_eff = program_eff.sort_values('Program Efficiency').head(5)
+                if not program_eff.empty:
+                    st.dataframe(program_eff.style.format({'Program Efficiency': '{:.1%}'}))
+            
+            with col2:
+                st.subheader("Lowest Financial Stability")
+                fin_stability = df[['Charity Name', 'Financial Stability Ratio']].dropna()
+                fin_stability = fin_stability.sort_values('Financial Stability Ratio').head(5)
+                if not fin_stability.empty:
+                    st.dataframe(fin_stability.style.format({'Financial Stability Ratio': '{:.2f}'}))
+                
+                st.subheader("Most Negative Pension Position")
+                pension = df[['Charity Name', 'Pension Fund Position']].dropna()
+                pension = pension.sort_values('Pension Fund Position').head(5)
+                if not pension.empty:
+                    st.dataframe(pension.style.format({'Pension Fund Position': '{:,.0f}'}))
+                
+                st.subheader("Lowest Income Retention")
+                income_ret = df[['Charity Name', 'Income Retention']].dropna()
+                income_ret = income_ret.sort_values('Income Retention').head(5)
+                if not income_ret.empty:
+                    st.dataframe(income_ret.style.format({'Income Retention': '{:.1%}'}))
+
+        # Risk Trends Section
+        with st.expander("Risk Trends", expanded=True):
+            # Extract and sort risk factors
+            def extract_metric(text, pattern, convert_func):
+                import re
+                match = re.search(pattern, text)
+                return convert_func(match.group(1)) if match else None
+
+            # Sustained reduction in net assets
+            df['Net Asset Reduction Years'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"reduction in net assets over (\d+) years", int) if pd.notnull(x) else None
+            )
+            net_asset_reduction = df[['Charity Name', 'Net Asset Reduction Years']].dropna()
+            net_asset_reduction = net_asset_reduction.sort_values('Net Asset Reduction Years', ascending=False).head(5)
+
+            # Deficit years percentage
+            df['Deficit Years Percentage'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"(\d+)% of years showing operational deficit", int) if pd.notnull(x) else None
+            )
+            deficit_years = df[['Charity Name', 'Deficit Years Percentage']].dropna()
+            deficit_years = deficit_years.sort_values('Deficit Years Percentage', ascending=False).head(5)
+
+            # Income growth rate
+            df['CAGR'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"Low income growth rate \(([-\d.]+)% CAGR\)", float) if pd.notnull(x) else None
+            )
+            cagr = df[['Charity Name', 'CAGR']].dropna()
+            cagr = cagr.sort_values('CAGR').head(5)
+
+            # Donation increases
+            df['Donation Increase'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"Significant increase in donations \((\d+)% year-on-year\)", float) if pd.notnull(x) else None
+            )
+            donation_increases = df[['Charity Name', 'Donation Increase']].dropna()
+            donation_increases = donation_increases.sort_values('Donation Increase', ascending=False).head(5)
+
+            # Asset investment patterns
+            df['Liability Increase'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"Asset investment funded by borrowing \(£([\d,]+) increase", float) if pd.notnull(x) else None
+            )
+            liability_increases = df[['Charity Name', 'Liability Increase']].dropna()
+            liability_increases = liability_increases.sort_values('Liability Increase', ascending=False).head(5)
+
+            df['Investment Decrease'] = df['Risk Factors'].apply(
+                lambda x: extract_metric(str(x), r"Asset investment funded by reducing investments \(£([\d,]+) decrease\)", float) if pd.notnull(x) else None
+            )
+            investment_decreases = df[['Charity Name', 'Investment Decrease']].dropna()
+            investment_decreases = investment_decreases.sort_values('Investment Decrease', ascending=False).head(5)
+
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.subheader("Longest Net Asset Reduction")
+                if not net_asset_reduction.empty:
+                    st.dataframe(net_asset_reduction.style.format({'Net Asset Reduction Years': '{} years'}))
+                
+                st.subheader("Lowest Income Growth Rate")
+                if not cagr.empty:
+                    st.dataframe(cagr.style.format({'CAGR': '{:.1f}%'}))
+                
+                st.subheader("Highest Donation Increases")
+                if not donation_increases.empty:
+                    st.dataframe(donation_increases.style.format({'Donation Increase': '{:.0f}%'}))
+            
+            with col2:
+                st.subheader("Highest Deficit Years Percentage")
+                if not deficit_years.empty:
+                    st.dataframe(deficit_years.style.format({'Deficit Years Percentage': '{}%'}))
+                
+                st.subheader("Asset Investment Funded by Borrowing")
+                if not liability_increases.empty:
+                    st.dataframe(liability_increases.style.format({'Liability Increase': '£{:,.0f}'}))
+                
+                st.subheader("Asset Investment Funded by Reducing Investments")
+                if not investment_decreases.empty:
+                    st.dataframe(investment_decreases.style.format({'Investment Decrease': '£{:,.0f}'}))
+
         # Display preview of the data
         st.header("Data Preview")
         st.dataframe(df.head())
