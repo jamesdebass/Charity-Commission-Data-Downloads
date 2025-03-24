@@ -499,7 +499,7 @@ def process_charity_data(reg_numbers):
         
         charity_data.append(charity_record)
         # Add a small delay to avoid rate limiting
-        time.sleep(0.2)
+        time.sleep(0.1)
     
         # Convert to dataframe
     df = pd.DataFrame(charity_data)
