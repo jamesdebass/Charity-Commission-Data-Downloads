@@ -89,7 +89,7 @@ def log_error(message):
         errors.append(message)
 
 @rate_limiter
-def make_api_request(endpoint, params=None, headers=None, use_cache=True):
+def make_api_request(endpoint, params=None, headers=None, use_cache=True, use_secondary_key=None, enable_caching=None):
     """Make a request to the Charity Commission API with connection pooling, retries, and caching."""
     url = f"{API_BASE_URL}{endpoint}"
     
@@ -97,11 +97,14 @@ def make_api_request(endpoint, params=None, headers=None, use_cache=True):
     if headers is None:
         headers = {}
         # Try primary key first, fall back to secondary if specified
-        api_key = st.session_state.get('use_secondary_key', False)
-        headers['Ocp-Apim-Subscription-Key'] = SECONDARY_API_KEY if api_key else PRIMARY_API_KEY
+        # Get use_secondary_key from parameter or session state
+        if use_secondary_key is None:
+            use_secondary_key = st.session_state.get('use_secondary_key', False)
+        headers['Ocp-Apim-Subscription-Key'] = SECONDARY_API_KEY if use_secondary_key else PRIMARY_API_KEY
     
-    # Check if caching is enabled in session state
-    enable_caching = st.session_state.get('enable_caching', True)
+    # Check if caching is enabled from parameter or session state
+    if enable_caching is None:
+        enable_caching = st.session_state.get('enable_caching', True)
     
     # Check cache if enabled
     if use_cache and enable_caching:
@@ -129,49 +132,73 @@ def make_api_request(endpoint, params=None, headers=None, use_cache=True):
 def get_charity_details(reg_number, suffix="0"):
     """Get basic details for a charity."""
     endpoint = f"charitydetails/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get other names (working names)
 def get_charity_other_names(reg_number, suffix="0"):
     """Get other names (including working names) for a charity."""
     endpoint = f"charityothernames/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get other regulators information
 def get_charity_other_regulators(reg_number, suffix="0"):
     """Get other regulators information for a charity."""
     endpoint = f"charityotherregulators/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get financial information
 def get_charity_financial(reg_number, suffix="0"):
     """Get financial information for a charity."""
     endpoint = f"charityfinancialhistory/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get assets and liabilities
 def get_charity_assets(reg_number, suffix="0"):
     """Get assets and liabilities for a charity."""
     endpoint = f"charityassetsliabilities/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get classification data
 def get_charity_classification(reg_number, suffix="0"):
     """Get classification data for a charity."""
     endpoint = f"charitywhowhathow/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get local authority data
 def get_charity_local_authorities(reg_number, suffix="0"):
     """Get local authority information for a charity."""
     endpoint = f"charityaoolocalauthority/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to get region data
 def get_charity_regions(reg_number, suffix="0"):
     """Get region information for a charity."""
     endpoint = f"charityaooregion/{reg_number}/{suffix}"
-    return make_api_request(endpoint)
+    # Get session state values outside of the thread
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
 
 # Function to process charity data
 def calculate_financial_ratios(financial_data, asset_data):
@@ -454,13 +481,46 @@ def calculate_risk_score(ratios, financial_history):
         'factors': risk_factors
     }
 
-def process_single_charity(reg_number, include_basic=True, include_financial=True, include_classification=False, include_risk=True):
+def process_single_charity(reg_number, include_basic=True, include_financial=True, include_classification=False, include_risk=True, use_secondary_key=None, enable_caching=None):
     """Process data for a single charity registration number."""
     # Initialize charity record
     charity_record = {}
     
-    # Get basic details
-    details = get_charity_details(reg_number)
+    # Define thread-local API request functions that use the passed parameters
+    def thread_safe_get_charity_details(reg_number, suffix="0"):
+        endpoint = f"charitydetails/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_other_names(reg_number, suffix="0"):
+        endpoint = f"charityothernames/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_other_regulators(reg_number, suffix="0"):
+        endpoint = f"charityotherregulators/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_financial(reg_number, suffix="0"):
+        endpoint = f"charityfinancialhistory/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_assets(reg_number, suffix="0"):
+        endpoint = f"charityassetsliabilities/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_classification(reg_number, suffix="0"):
+        endpoint = f"charitywhowhathow/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_local_authorities(reg_number, suffix="0"):
+        endpoint = f"charityaoolocalauthority/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    def thread_safe_get_charity_regions(reg_number, suffix="0"):
+        endpoint = f"charityaooregion/{reg_number}/{suffix}"
+        return make_api_request(endpoint, use_secondary_key=use_secondary_key, enable_caching=enable_caching)
+    
+    # Get basic details using thread-safe functions
+    details = thread_safe_get_charity_details(reg_number)
     if details:
         charity_record.update({
             'Charity Number': details.get('reg_charity_number'),
@@ -482,21 +542,21 @@ def process_single_charity(reg_number, include_basic=True, include_financial=Tru
         })
     
     # Get other names (working names)
-    other_names = get_charity_other_names(reg_number)
+    other_names = thread_safe_get_charity_other_names(reg_number)
     if other_names:
         # Filter for working names (name_type = "W")
         working_names = [name.get('other_name') for name in other_names if name.get('name_type') == 'W']
         charity_record['Working Names'] = '; '.join(working_names) if working_names else ''
     
     # Get other regulators
-    other_regulators = get_charity_other_regulators(reg_number)
+    other_regulators = thread_safe_get_charity_other_regulators(reg_number)
     if other_regulators:
         regulator_descs = [reg.get('regulator_desc') for reg in other_regulators]
         charity_record['Other Regulators'] = '; '.join(regulator_descs) if regulator_descs else ''
     
     # Get local authority data
     if include_basic:
-        local_authorities = get_charity_local_authorities(reg_number)
+        local_authorities = thread_safe_get_charity_local_authorities(reg_number)
         if local_authorities:
             # Get unique local authorities and metropolitan counties
             areas = []
@@ -513,7 +573,7 @@ def process_single_charity(reg_number, include_basic=True, include_financial=Tru
 
     # Get classification data
     if include_classification:
-        classifications = get_charity_classification(reg_number)
+        classifications = thread_safe_get_charity_classification(reg_number)
         if classifications:
             # Group classifications by type
             class_dict = {}
@@ -530,8 +590,8 @@ def process_single_charity(reg_number, include_basic=True, include_financial=Tru
     
     # Get financial information and assets
     if include_financial or include_risk:
-        financials = get_charity_financial(reg_number)
-        assets = get_charity_assets(reg_number)
+        financials = thread_safe_get_charity_financial(reg_number)
+        assets = thread_safe_get_charity_assets(reg_number)
         
         # Process financial data by year
         if financials:
@@ -580,12 +640,14 @@ def process_single_charity(reg_number, include_basic=True, include_financial=Tru
 
 def process_charity_data(reg_numbers):
     """Process data for a list of charity registration numbers using parallel processing."""
-    # Get UI selections
+    # Get UI selections from session state before starting threads
     include_basic = st.session_state.get('include_basic', True)
     include_financial = st.session_state.get('include_financial', True)
     include_classification = st.session_state.get('include_classification', False)
     include_risk = st.session_state.get('include_risk', True)
     max_workers = st.session_state.get('max_workers', 10)
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
     
     # Clear any previous errors
     global errors
@@ -600,17 +662,28 @@ def process_charity_data(reg_numbers):
     charity_data = []
     processing_errors = []
     
+    # Get session state values for API requests
+    use_secondary_key = st.session_state.get('use_secondary_key', False)
+    enable_caching = st.session_state.get('enable_caching', True)
+    
+    # Create a modified version of process_single_charity that includes the session state values
+    def process_charity_with_params(reg_number):
+        # Pass the session state values to the process_single_charity function
+        return process_single_charity(
+            reg_number, 
+            include_basic, 
+            include_financial, 
+            include_classification, 
+            include_risk,
+            use_secondary_key,
+            enable_caching
+        )
+    
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Submit all charity processing tasks to the executor
         future_to_charity = {
-            executor.submit(
-                process_single_charity, 
-                reg_number, 
-                include_basic, 
-                include_financial, 
-                include_classification, 
-                include_risk
-            ): reg_number for reg_number in reg_numbers
+            executor.submit(process_charity_with_params, reg_number): reg_number 
+            for reg_number in reg_numbers
         }
         
         # Process results as they complete
