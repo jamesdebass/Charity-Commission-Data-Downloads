@@ -1,11 +1,16 @@
 import streamlit as st
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import pandas as pd
 import numpy as np
 import io
 import time
 from datetime import datetime
 import openpyxl.styles
+import concurrent.futures
+import functools
+from threading import Lock
 
 st.set_page_config(page_title="Charity Commission Data Extractor", layout="wide")
 
@@ -20,9 +25,72 @@ from config import PRIMARY_API_KEY, SECONDARY_API_KEY
 # API configuration
 API_BASE_URL = "https://api.charitycommission.gov.uk/register/api/"
 
-# Function to make API requests
-def make_api_request(endpoint, params=None, headers=None):
-    """Make a request to the Charity Commission API."""
+# Create a session with connection pooling and retry strategy
+def create_api_session():
+    session = requests.Session()
+    retry_strategy = Retry(
+        total=3,  # Maximum number of retries
+        backoff_factor=0.5,  # Exponential backoff
+        status_forcelist=[429, 500, 502, 503, 504]  # Retry on these HTTP status codes
+    )
+    adapter = HTTPAdapter(
+        max_retries=retry_strategy,
+        pool_connections=20,  # Number of connection pools
+        pool_maxsize=20  # Maximum number of connections in each pool
+    )
+    session.mount("https://", adapter)
+    return session
+
+# Global session object
+api_session = create_api_session()
+
+# Simple in-memory cache
+api_cache = {}
+
+# Rate limiter class
+class RateLimiter:
+    def __init__(self, max_calls_per_second=10):
+        self.max_calls_per_second = max_calls_per_second
+        self.calls = []
+        self.lock = Lock()
+    
+    def __call__(self, func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            with self.lock:
+                # Clean up old calls
+                current_time = time.time()
+                self.calls = [call_time for call_time in self.calls if current_time - call_time < 1]
+                
+                # Check if we're over the limit
+                if len(self.calls) >= self.max_calls_per_second:
+                    # Wait until we can make another call
+                    sleep_time = 1 - (current_time - self.calls[0])
+                    if sleep_time > 0:
+                        time.sleep(sleep_time)
+                
+                # Add this call to the list
+                self.calls.append(time.time())
+            
+            # Make the actual call
+            return func(*args, **kwargs)
+        return wrapper
+
+# Apply rate limiting to the API request function
+rate_limiter = RateLimiter(max_calls_per_second=10)
+
+# Thread-safe error logging
+error_lock = Lock()
+errors = []
+
+def log_error(message):
+    """Thread-safe error logging that doesn't call Streamlit directly."""
+    with error_lock:
+        errors.append(message)
+
+@rate_limiter
+def make_api_request(endpoint, params=None, headers=None, use_cache=True):
+    """Make a request to the Charity Commission API with connection pooling, retries, and caching."""
     url = f"{API_BASE_URL}{endpoint}"
     
     # Use default headers if none provided
@@ -32,12 +100,29 @@ def make_api_request(endpoint, params=None, headers=None):
         api_key = st.session_state.get('use_secondary_key', False)
         headers['Ocp-Apim-Subscription-Key'] = SECONDARY_API_KEY if api_key else PRIMARY_API_KEY
     
+    # Check if caching is enabled in session state
+    enable_caching = st.session_state.get('enable_caching', True)
+    
+    # Check cache if enabled
+    if use_cache and enable_caching:
+        cache_key = f"{endpoint}_{str(params)}"
+        if cache_key in api_cache:
+            return api_cache[cache_key]
+    
     try:
-        response = requests.get(url, params=params, headers=headers)
+        response = api_session.get(url, params=params, headers=headers, timeout=10)
         response.raise_for_status()  # Raise an exception for HTTP errors
-        return response.json()
+        result = response.json()
+        
+        # Cache the result if caching is enabled
+        if use_cache and enable_caching:
+            cache_key = f"{endpoint}_{str(params)}"
+            api_cache[cache_key] = result
+            
+        return result
     except requests.exceptions.RequestException as e:
-        st.error(f"API request error: {str(e)}")
+        # Use thread-safe error logging instead of calling st.error directly
+        log_error(f"API request error for {endpoint}: {str(e)}")
         return None
 
 # Function to get basic charity details
@@ -191,6 +276,9 @@ def calculate_risk_score(ratios, financial_history):
     """Calculate a risk score based on financial ratios and history."""
     risk_score = 0
     risk_factors = []
+    
+    # Default risk level
+    risk_level = "Low"
     
     # Check Current Ratio
     if ratios['current_ratio'] is not None:
@@ -366,59 +454,48 @@ def calculate_risk_score(ratios, financial_history):
         'factors': risk_factors
     }
 
-def process_charity_data(reg_numbers):
-    """Process data for a list of charity registration numbers."""
-    # Initialize list to store charity data
-    charity_data = []
+def process_single_charity(reg_number, include_basic=True, include_financial=True, include_classification=False, include_risk=True):
+    """Process data for a single charity registration number."""
+    # Initialize charity record
+    charity_record = {}
     
-    progress_bar = st.progress(0)
-    status_text = st.empty()
+    # Get basic details
+    details = get_charity_details(reg_number)
+    if details:
+        charity_record.update({
+            'Charity Number': details.get('reg_charity_number'),
+            'Organization Number': details.get('organisation_number'),
+            'Charity Name': details.get('charity_name'),
+            'Registration Status': details.get('reg_status'),
+            'Registration Date': details.get('date_of_registration'),
+            'Address': f"{details.get('address_line_one', '')} {details.get('address_line_two', '')}".strip(),
+            'Postcode': details.get('address_post_code', ''),
+            'County': details.get('address_line_three', ''),
+            'Operating Areas': '',
+            'Metropolitan Counties': '',
+            'Phone': details.get('phone'),
+            'Email': details.get('email'),
+            'Website': details.get('web'),
+            'Company Number': details.get('charity_co_reg_number'),
+            'Working Names': '',
+            'Other Regulators': ''
+        })
     
-    for i, reg_number in enumerate(reg_numbers):
-        # Update progress
-        progress = (i + 1) / len(reg_numbers)
-        progress_bar.progress(progress)
-        status_text.text(f"Processing charity {i+1} of {len(reg_numbers)}: {reg_number}")
-        
-        # Initialize charity record
-        charity_record = {}
-        
-        # Get basic details
-        details = get_charity_details(reg_number)
-        if details:
-            charity_record.update({
-                'Charity Number': details.get('reg_charity_number'),
-                'Organization Number': details.get('organisation_number'),
-                'Charity Name': details.get('charity_name'),
-                'Registration Status': details.get('reg_status'),
-                'Registration Date': details.get('date_of_registration'),
-                'Address': f"{details.get('address_line_one', '')} {details.get('address_line_two', '')}".strip(),
-                'Postcode': details.get('address_post_code', ''),
-                'County': details.get('address_line_three', ''),
-                'Operating Areas': '',
-                'Metropolitan Counties': '',
-                'Phone': details.get('phone'),
-                'Email': details.get('email'),
-                'Website': details.get('web'),
-                'Company Number': details.get('charity_co_reg_number'),
-                'Working Names': '',
-                'Other Regulators': ''
-            })
-        
-        # Get other names (working names)
-        other_names = get_charity_other_names(reg_number)
-        if other_names:
-            # Filter for working names (name_type = "W")
-            working_names = [name.get('other_name') for name in other_names if name.get('name_type') == 'W']
-            charity_record['Working Names'] = '; '.join(working_names) if working_names else ''
-        
-        # Get other regulators
-        other_regulators = get_charity_other_regulators(reg_number)
-        if other_regulators:
-            regulator_descs = [reg.get('regulator_desc') for reg in other_regulators]
-            charity_record['Other Regulators'] = '; '.join(regulator_descs) if regulator_descs else ''
-        
-        # Get local authority data
+    # Get other names (working names)
+    other_names = get_charity_other_names(reg_number)
+    if other_names:
+        # Filter for working names (name_type = "W")
+        working_names = [name.get('other_name') for name in other_names if name.get('name_type') == 'W']
+        charity_record['Working Names'] = '; '.join(working_names) if working_names else ''
+    
+    # Get other regulators
+    other_regulators = get_charity_other_regulators(reg_number)
+    if other_regulators:
+        regulator_descs = [reg.get('regulator_desc') for reg in other_regulators]
+        charity_record['Other Regulators'] = '; '.join(regulator_descs) if regulator_descs else ''
+    
+    # Get local authority data
+    if include_basic:
         local_authorities = get_charity_local_authorities(reg_number)
         if local_authorities:
             # Get unique local authorities and metropolitan counties
@@ -434,7 +511,8 @@ def process_charity_data(reg_numbers):
             charity_record['Operating Areas'] = '; '.join(sorted(areas))
             charity_record['Metropolitan Counties'] = '; '.join(sorted(metro_counties))
 
-        # Get classification data
+    # Get classification data
+    if include_classification:
         classifications = get_charity_classification(reg_number)
         if classifications:
             # Group classifications by type
@@ -449,8 +527,9 @@ def process_charity_data(reg_numbers):
             # Add classifications to charity record
             for class_type, descriptions in class_dict.items():
                 charity_record[f'Classification - {class_type}'] = '; '.join(descriptions)
-        
-        # Get financial information and assets
+    
+    # Get financial information and assets
+    if include_financial or include_risk:
         financials = get_charity_financial(reg_number)
         assets = get_charity_assets(reg_number)
         
@@ -496,13 +575,84 @@ def process_charity_data(reg_numbers):
                                 f'Total Liabilities{year_suffix}': matching_asset.get('assets_total_liabilities'),
                                 f'Pension Fund Assets/Liabilities{year_suffix}': matching_asset.get('defined_net_assets_pension')
                             })
-        
-        charity_data.append(charity_record)
-        # Add a small delay to avoid rate limiting
-        time.sleep(0.1)
     
-        # Convert to dataframe
+    return charity_record
+
+def process_charity_data(reg_numbers):
+    """Process data for a list of charity registration numbers using parallel processing."""
+    # Get UI selections
+    include_basic = st.session_state.get('include_basic', True)
+    include_financial = st.session_state.get('include_financial', True)
+    include_classification = st.session_state.get('include_classification', False)
+    include_risk = st.session_state.get('include_risk', True)
+    max_workers = st.session_state.get('max_workers', 10)
+    
+    # Clear any previous errors
+    global errors
+    errors = []
+    
+    # Initialize progress display
+    progress_bar = st.progress(0)
+    status_text = st.empty()
+    processed_count = 0
+    
+    # Process charities in parallel
+    charity_data = []
+    processing_errors = []
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Submit all charity processing tasks to the executor
+        future_to_charity = {
+            executor.submit(
+                process_single_charity, 
+                reg_number, 
+                include_basic, 
+                include_financial, 
+                include_classification, 
+                include_risk
+            ): reg_number for reg_number in reg_numbers
+        }
+        
+        # Process results as they complete
+        for future in concurrent.futures.as_completed(future_to_charity):
+            reg_number = future_to_charity[future]
+            try:
+                charity_record = future.result()
+                # Only add records that have at least a charity number and name
+                if charity_record and charity_record.get('Charity Number') and charity_record.get('Charity Name'):
+                    charity_data.append(charity_record)
+                else:
+                    processing_errors.append(f"No data found for charity {reg_number}")
+            except Exception as e:
+                processing_errors.append(f"Error processing charity {reg_number}: {str(e)}")
+            
+            # Update progress
+            processed_count += 1
+            progress = processed_count / len(reg_numbers)
+            progress_bar.progress(progress)
+            status_text.text(f"Processed {processed_count} of {len(reg_numbers)} charities ({progress:.1%})")
+    
+    # Display any API errors that occurred during processing
+    if errors:
+        st.warning(f"There were {len(errors)} API errors during processing. Some data may be incomplete.")
+        with st.expander("View API Errors"):
+            for error in errors:
+                st.error(error)
+    
+    # Display any processing errors
+    if processing_errors:
+        st.warning(f"There were {len(processing_errors)} errors processing charities.")
+        with st.expander("View Processing Errors"):
+            for error in processing_errors:
+                st.error(error)
+    
+    # Convert to dataframe
     df = pd.DataFrame(charity_data)
+    
+    # Check if we have any data to process
+    if df.empty:
+        st.error("No charity data was successfully retrieved. Please check the charity numbers and try again.")
+        return df
     
     # Calculate financial health metrics for each charity
     financial_health_data = []
@@ -838,15 +988,7 @@ def export_to_excel(df):
     output.seek(0)
     return output
 
-    # Format numeric columns
-    numeric_cols = ['Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
-                   'Pension Fund Position', 'Program Efficiency', 'Fundraising Efficiency',
-                   'Surplus %']
-    for col in numeric_cols:
-        df[col] = pd.to_numeric(df[col], errors='coerce')
-        df[col] = df[col].apply(lambda x: f"{x:.2f}" if pd.notnull(x) else None)
-
-    # Main application
+# Main application
 def main():
     # Initialize session state for API key selection
     if 'use_secondary_key' not in st.session_state:
@@ -854,11 +996,32 @@ def main():
     
     # API Configuration
     st.header("API Configuration")
-    st.session_state.use_secondary_key = st.checkbox(
-        "Use Secondary API Key",
-        value=st.session_state.use_secondary_key,
-        help="Check this box to use the secondary API key instead of the primary key"
-    )
+    
+    # Create two columns for API and Performance settings
+    api_col, perf_col = st.columns(2)
+    
+    with api_col:
+        st.session_state.use_secondary_key = st.checkbox(
+            "Use Secondary API Key",
+            value=st.session_state.use_secondary_key,
+            help="Check this box to use the secondary API key instead of the primary key"
+        )
+    
+    with perf_col:
+        st.subheader("Performance Settings")
+        st.session_state.max_workers = st.slider(
+            "Max Concurrent Requests", 
+            min_value=1, 
+            max_value=20, 
+            value=st.session_state.get('max_workers', 10),
+            help="Higher values may speed up extraction but could trigger API rate limits"
+        )
+        
+        st.session_state.enable_caching = st.checkbox(
+            "Enable API Response Caching", 
+            value=st.session_state.get('enable_caching', True),
+            help="Cache API responses to avoid redundant calls"
+        )
     
     # Input section
     st.header("Input")
@@ -939,13 +1102,25 @@ def main():
     
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        include_basic = st.checkbox("Basic Details", value=True)
+        st.session_state.include_basic = st.checkbox(
+            "Basic Details", 
+            value=st.session_state.get('include_basic', True)
+        )
     with col2:
-        include_financial = st.checkbox("Financial Information", value=True)
+        st.session_state.include_financial = st.checkbox(
+            "Financial Information", 
+            value=st.session_state.get('include_financial', True)
+        )
     with col3:
-        include_classification = st.checkbox("Classifications", value=False)  # Default to unchecked
+        st.session_state.include_classification = st.checkbox(
+            "Classifications", 
+            value=st.session_state.get('include_classification', False)
+        )
     with col4:
-        include_risk = st.checkbox("Risk Analysis", value=True)
+        st.session_state.include_risk = st.checkbox(
+            "Risk Analysis", 
+            value=st.session_state.get('include_risk', True)
+        )
     
     # Process button
     if st.button("Extract Data") and reg_numbers:
@@ -956,6 +1131,10 @@ def main():
         
         # Process the data
         df = process_charity_data(reg_numbers)
+        
+        # Check if we have any data to display
+        if df.empty:
+            return
         
         # Display summary
         st.header("Summary")
