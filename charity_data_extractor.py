@@ -46,6 +46,18 @@ def get_charity_details(reg_number, suffix="0"):
     endpoint = f"charitydetails/{reg_number}/{suffix}"
     return make_api_request(endpoint)
 
+# Function to get other names (working names)
+def get_charity_other_names(reg_number, suffix="0"):
+    """Get other names (including working names) for a charity."""
+    endpoint = f"charityothernames/{reg_number}/{suffix}"
+    return make_api_request(endpoint)
+
+# Function to get other regulators information
+def get_charity_other_regulators(reg_number, suffix="0"):
+    """Get other regulators information for a charity."""
+    endpoint = f"charityotherregulators/{reg_number}/{suffix}"
+    return make_api_request(endpoint)
+
 # Function to get financial information
 def get_charity_financial(reg_number, suffix="0"):
     """Get financial information for a charity."""
@@ -387,8 +399,24 @@ def process_charity_data(reg_numbers):
                 'Metropolitan Counties': '',
                 'Phone': details.get('phone'),
                 'Email': details.get('email'),
-                'Website': details.get('web')
+                'Website': details.get('web'),
+                'Company Number': details.get('charity_co_reg_number'),
+                'Working Names': '',
+                'Other Regulators': ''
             })
+        
+        # Get other names (working names)
+        other_names = get_charity_other_names(reg_number)
+        if other_names:
+            # Filter for working names (name_type = "W")
+            working_names = [name.get('other_name') for name in other_names if name.get('name_type') == 'W']
+            charity_record['Working Names'] = '; '.join(working_names) if working_names else ''
+        
+        # Get other regulators
+        other_regulators = get_charity_other_regulators(reg_number)
+        if other_regulators:
+            regulator_descs = [reg.get('regulator_desc') for reg in other_regulators]
+            charity_record['Other Regulators'] = '; '.join(regulator_descs) if regulator_descs else ''
         
         # Get local authority data
         local_authorities = get_charity_local_authorities(reg_number)
@@ -544,11 +572,11 @@ def process_charity_data(reg_numbers):
     
     # Reorder columns to group data logically
     # Start with basic details and risk assessment
-    basic_cols = ['Charity Number', 'Organization Number', 'Charity Name', 'Registration Status', 
+    basic_cols = ['Charity Number', 'Organization Number', 'Charity Name', 'Working Names', 'Company Number', 'Registration Status', 
                  'Registration Date', 'Risk Level', 'Risk Score', 'Risk Factors',
                  'Current Ratio', 'Financial Stability Ratio', 'Net Asset Position',
                  'Pension Fund Position', 'Fundraising Efficiency',
-                 'Surplus %', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website']
+                 'Surplus %', 'Address', 'Postcode', 'County', 'Operating Areas', 'Metropolitan Counties', 'Phone', 'Email', 'Website', 'Other Regulators']
     
     # Get classification columns
     class_cols = [col for col in df.columns if col.startswith('Classification')]
