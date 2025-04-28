@@ -35,3 +35,7 @@ ENV/
 config.py
 *.xlsx
 *.csv
+
+
+#downloaded files
+.pdf
