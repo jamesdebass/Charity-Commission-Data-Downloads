@@ -1,0 +1,31 @@
+2025-06-10 16:16:14,373 - config_wizard - INFO - Loaded existing configuration from config.ini
+2025-06-10 16:16:14,517 - config_wizard - INFO - Generated and saved new encryption key
+2025-06-10 16:16:23,057 - config_wizard - INFO - General configuration use_llm saved
+2025-06-10 16:16:25,796 - config_wizard - INFO - General configuration default_provider saved
+2025-06-10 16:17:35,102 - config_wizard - INFO - API key for openai saved to configuration
+2025-06-10 16:18:29,790 - config_wizard - INFO - Model for openai saved to configuration
+2025-06-10 16:18:45,608 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2025-06-10 16:18:45,610 - config_wizard - ERROR - Error testing API connection: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************GdMA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}
+2025-06-10 16:19:02,757 - config_wizard - INFO - General configuration download_nltk saved
+2025-06-10 16:19:05,821 - config_wizard - INFO - Loaded existing configuration from config.ini
+2025-06-10 16:19:05,822 - config_wizard - INFO - Loaded existing encryption key
+2025-06-10 16:19:08,188 - config_wizard - INFO - General configuration use_llm saved
+2025-06-10 16:19:10,276 - config_wizard - INFO - General configuration default_provider saved
+2025-06-10 16:19:35,756 - config_wizard - INFO - Model for openai saved to configuration
+2025-06-10 16:19:44,765 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 401 Unauthorized"
+2025-06-10 16:19:44,766 - config_wizard - ERROR - Error testing API connection: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************GdMA. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}
+2025-06-10 16:20:32,251 - config_wizard - INFO - General configuration download_nltk saved
+2025-06-10 16:20:34,263 - config_wizard - INFO - Loaded existing configuration from config.ini
+2025-06-10 16:20:34,265 - config_wizard - INFO - Loaded existing encryption key
+2025-06-10 16:22:30,867 - config_wizard - INFO - General configuration use_llm saved
+2025-06-10 16:22:32,997 - config_wizard - INFO - General configuration default_provider saved
+2025-06-10 16:22:52,387 - config_wizard - INFO - API key for openai saved to configuration
+2025-06-10 16:23:05,580 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-06-10 16:23:13,350 - config_wizard - INFO - General configuration download_nltk saved
+2025-06-10 16:26:46,175 - config_wizard - INFO - Loaded existing configuration from config.ini
+2025-06-10 16:26:46,177 - config_wizard - INFO - Loaded existing encryption key
+2025-06-10 16:26:49,598 - config_wizard - INFO - General configuration use_llm saved
+2025-06-10 16:26:53,367 - config_wizard - INFO - General configuration default_provider saved
+2025-06-10 16:27:00,514 - config_wizard - INFO - Model for openai saved to configuration
+2025-06-10 16:27:10,395 - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2025-06-10 16:27:15,105 - config_wizard - INFO - General configuration download_nltk saved

@@ -1,0 +1,740 @@
+2025-06-10 15:25:02,575 - test_fee_discovery - INFO - Starting Fee Discovery Test
+2025-06-10 15:25:02,593 - test_fee_discovery - INFO - Created test subset with 5 schools at test_subset.csv
+2025-06-10 15:25:02,595 - fee_discovery - INFO - Successfully loaded 5 schools from test_subset.csv
+2025-06-10 15:25:02,597 - fee_discovery - INFO - After removing duplicates: 5 unique schools
+2025-06-10 15:25:02,597 - fee_discovery - INFO - Starting discovery process for 5 schools
+2025-06-10 15:25:02,597 - fee_discovery - INFO - Processing school 1/5: Carleton House Preparatory School
+2025-06-10 15:25:02,597 - fee_discovery - INFO - Processing Carleton House Preparatory School (https://carletonhouse.co.uk/)
+2025-06-10 15:25:09,965 - fee_discovery - ERROR - Error processing HTML for Carleton House Preparatory School: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+
+2025-06-10 15:25:09,967 - fee_discovery - INFO - Processing school 2/5: Cransley School
+2025-06-10 15:25:09,967 - fee_discovery - INFO - Processing Cransley School (https://cransleyschool.com/fees)
+2025-06-10 15:25:17,154 - fee_discovery - ERROR - Error processing HTML for Cransley School: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+
+2025-06-10 15:25:17,154 - fee_discovery - INFO - Processing school 3/5: Leicester Grammar School
+2025-06-10 15:25:17,155 - fee_discovery - INFO - Processing Leicester Grammar School (https://www.lgs-senior.org.uk/fees)
+2025-06-10 15:25:23,450 - fee_discovery - ERROR - Error processing HTML for Leicester Grammar School: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+
+2025-06-10 15:25:23,451 - fee_discovery - INFO - Processing school 4/5: La Petite Ecole Bilingue
+2025-06-10 15:25:23,451 - fee_discovery - INFO - Processing La Petite Ecole Bilingue (https://www.international-schools-database.com/in/paris/la-petite-ecole-bilingue-stewart-international-school-paris/fees)
+2025-06-10 15:25:32,181 - fee_discovery - ERROR - Error processing HTML for La Petite Ecole Bilingue: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+
+2025-06-10 15:25:32,182 - fee_discovery - INFO - Processing school 5/5: Lady Lane Park Preparatory School
+2025-06-10 15:25:32,182 - fee_discovery - INFO - Processing Lady Lane Park Preparatory School (https://www.ladylaneparkschool.co.uk/admissions/school-fees/)
+2025-06-10 15:25:38,328 - fee_discovery - ERROR - Error processing HTML for Lady Lane Park Preparatory School: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+
+2025-06-10 15:25:38,335 - fee_discovery - INFO - Results saved to test_output\fee_descriptors_20250610-152538.json
+2025-06-10 15:25:38,335 - fee_discovery - INFO - Summary: 0 successful, 5 with no descriptors, 0 failed
+2025-06-10 15:25:38,336 - fee_discovery - INFO - Discovery process completed. Processed 5 schools.
+2025-06-10 15:25:38,336 - test_fee_discovery - INFO - Fee Discovery Test completed successfully
+2025-06-10 15:26:45,961 - test_fee_discovery - INFO - Starting Fee Discovery Test
+2025-06-10 15:26:45,971 - test_fee_discovery - INFO - Created test subset with 5 schools at test_subset.csv
+2025-06-10 15:26:45,973 - fee_discovery - INFO - Successfully loaded 5 schools from test_subset.csv
+2025-06-10 15:26:45,974 - fee_discovery - INFO - After removing duplicates: 5 unique schools
+2025-06-10 15:26:45,975 - fee_discovery - INFO - Starting discovery process for 5 schools
+2025-06-10 15:26:45,975 - fee_discovery - INFO - Processing school 1/5: Carleton House Preparatory School
+2025-06-10 15:26:45,975 - fee_discovery - INFO - Processing Carleton House Preparatory School (https://carletonhouse.co.uk/)
+2025-06-10 15:26:47,593 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:26:47,599 - fee_discovery - INFO - Processing school 2/5: Cransley School
+2025-06-10 15:26:47,599 - fee_discovery - INFO - Processing Cransley School (https://cransleyschool.com/fees)
+2025-06-10 15:26:48,906 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:26:48,907 - fee_discovery - INFO - Processing school 3/5: Leicester Grammar School
+2025-06-10 15:26:48,907 - fee_discovery - INFO - Processing Leicester Grammar School (https://www.lgs-senior.org.uk/fees)
+2025-06-10 15:26:51,384 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:26:51,386 - fee_discovery - INFO - Processing school 4/5: La Petite Ecole Bilingue
+2025-06-10 15:26:51,387 - fee_discovery - INFO - Processing La Petite Ecole Bilingue (https://www.international-schools-database.com/in/paris/la-petite-ecole-bilingue-stewart-international-school-paris/fees)
+2025-06-10 15:26:53,783 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:26:53,785 - fee_discovery - INFO - Processing school 5/5: Lady Lane Park Preparatory School
+2025-06-10 15:26:53,785 - fee_discovery - INFO - Processing Lady Lane Park Preparatory School (https://www.ladylaneparkschool.co.uk/admissions/school-fees/)
+2025-06-10 15:26:59,514 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:26:59,544 - fee_discovery - INFO - Results saved to test_output\fee_descriptors_20250610-152659.json
+2025-06-10 15:26:59,544 - fee_discovery - INFO - Summary: 5 successful, 0 with no descriptors, 0 failed
+2025-06-10 15:26:59,544 - fee_discovery - INFO - Discovery process completed. Processed 5 schools.
+2025-06-10 15:26:59,544 - test_fee_discovery - INFO - Fee Discovery Test completed successfully
+2025-06-10 15:30:08,659 - test_fee_discovery - INFO - Starting Fee Discovery Test with 25 schools
+2025-06-10 15:30:08,671 - test_fee_discovery - INFO - Created test subset with 25 schools at test_subset.csv
+2025-06-10 15:30:08,674 - fee_discovery - INFO - Successfully loaded 25 schools from test_subset.csv
+2025-06-10 15:30:08,676 - fee_discovery - INFO - After removing duplicates: 21 unique schools
+2025-06-10 15:30:08,678 - fee_discovery - INFO - Starting discovery process for 21 schools
+2025-06-10 15:30:08,679 - fee_discovery - INFO - Processing school 1/21: Carleton House Preparatory School
+2025-06-10 15:30:08,680 - fee_discovery - INFO - Processing Carleton House Preparatory School (https://carletonhouse.co.uk/)
+2025-06-10 15:30:11,828 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:11,833 - fee_discovery - INFO - Processing school 2/21: Cransley School
+2025-06-10 15:30:11,833 - fee_discovery - INFO - Processing Cransley School (https://cransleyschool.com/fees)
+2025-06-10 15:30:13,435 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:13,436 - fee_discovery - INFO - Processing school 3/21: Leicester Grammar School
+2025-06-10 15:30:13,436 - fee_discovery - INFO - Processing Leicester Grammar School (https://www.lgs-senior.org.uk/fees)
+2025-06-10 15:30:15,872 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:15,874 - fee_discovery - INFO - Processing school 4/21: La Petite Ecole Bilingue
+2025-06-10 15:30:15,874 - fee_discovery - INFO - Processing La Petite Ecole Bilingue (https://www.international-schools-database.com/in/paris/la-petite-ecole-bilingue-stewart-international-school-paris/fees)
+2025-06-10 15:30:18,242 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:18,244 - fee_discovery - INFO - Processing school 5/21: Lady Lane Park Preparatory School
+2025-06-10 15:30:18,245 - fee_discovery - INFO - Processing Lady Lane Park Preparatory School (https://www.ladylaneparkschool.co.uk/admissions/school-fees/)
+2025-06-10 15:30:24,775 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:24,776 - fee_discovery - INFO - Processing school 6/21: L'Ecole Bilingue
+2025-06-10 15:30:24,776 - fee_discovery - INFO - Processing L'Ecole Bilingue (https://www.lecolebilingue.com/page-anglaise.html)
+2025-06-10 15:30:31,538 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:31,541 - fee_discovery - INFO - Processing school 7/21: Leicester Preparatory School
+2025-06-10 15:30:31,541 - fee_discovery - INFO - Processing Leicester Preparatory School (https://leicesterprepschool.co.uk/fees/)
+2025-06-10 15:30:53,451 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:30:53,453 - fee_discovery - INFO - Processing school 8/21: Lokrum Fields
+2025-06-10 15:30:53,453 - fee_discovery - INFO - Processing Lokrum Fields (https://www.isc.co.uk/schools/england/worcestershire/bromsgrove/lokrum-fields/)
+2025-06-10 15:30:58,823 - fee_discovery - WARNING - Failed to fetch https://www.isc.co.uk/schools/england/worcestershire/bromsgrove/lokrum-fields/: HTTP 403
+2025-06-10 15:30:58,824 - fee_discovery - INFO - Processing school 9/21: Stamford School
+2025-06-10 15:30:58,824 - fee_discovery - INFO - Processing Stamford School (https://stamfordschools.org.uk/our-schools/senior-school/fees)
+2025-06-10 15:31:06,175 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:06,176 - fee_discovery - INFO - Processing school 10/21: Newcastle Preparatory School
+2025-06-10 15:31:06,176 - fee_discovery - INFO - Processing Newcastle Preparatory School (https://www.newcastleprepschool.org.uk/admissions/school-fees/)
+2025-06-10 15:31:13,528 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:13,572 - fee_discovery - INFO - Results saved to test_output\fee_descriptors_20250610-153113.json
+2025-06-10 15:31:13,572 - fee_discovery - INFO - Summary: 9 successful, 0 with no descriptors, 1 failed
+2025-06-10 15:31:13,573 - fee_discovery - INFO - Processing school 11/21: Wellow House School
+2025-06-10 15:31:13,573 - fee_discovery - INFO - Processing Wellow House School (https://www.wellowhouse.notts.sch.uk/admissions/)
+2025-06-10 15:31:19,020 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:19,022 - fee_discovery - INFO - Processing school 12/21: Moreton Hall School
+2025-06-10 15:31:19,022 - fee_discovery - INFO - Processing Moreton Hall School (https://moretonhall.org/admissions/fees/)
+2025-06-10 15:31:26,069 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:26,070 - fee_discovery - INFO - Processing school 13/21: The Old Hall School
+2025-06-10 15:31:26,070 - fee_discovery - INFO - Processing The Old Hall School (https://wrekinoldhall.com/old-hall-school/old-hall-school-fees/)
+2025-06-10 15:31:32,928 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:32,930 - fee_discovery - INFO - Processing school 14/21: Wrekin College
+2025-06-10 15:31:32,930 - fee_discovery - INFO - Processing Wrekin College (https://wrekinoldhall.com/wrekin-college-welcome/wrekin-college-fees/)
+2025-06-10 15:31:36,811 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:36,814 - fee_discovery - INFO - Processing school 15/21: Tettenhall College
+2025-06-10 15:31:36,815 - fee_discovery - INFO - Processing Tettenhall College (https://www.tettenhallcollege.co.uk/admissions/fees/)
+2025-06-10 15:31:44,226 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:44,229 - fee_discovery - INFO - Processing school 16/21: The Yarlet School
+2025-06-10 15:31:44,229 - fee_discovery - INFO - Processing The Yarlet School (https://yarletschool.uk/index.php/admissions)
+2025-06-10 15:31:51,402 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:31:51,405 - fee_discovery - INFO - Processing school 17/21: Rugby School
+2025-06-10 15:31:51,405 - fee_discovery - INFO - Processing Rugby School (http://rugbyschool.net/)
+2025-06-10 15:32:02,586 - fee_discovery - WARNING - Failed to fetch http://rugbyschool.net/: HTTP 403
+2025-06-10 15:32:02,586 - fee_discovery - INFO - Processing school 18/21: The Kingsley School
+2025-06-10 15:32:02,586 - fee_discovery - INFO - Processing The Kingsley School (https://www.kingsley.org/admissions/tuition-affordability)
+2025-06-10 15:32:08,517 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:32:08,518 - fee_discovery - INFO - Processing school 19/21: King Henry VIII School
+2025-06-10 15:32:08,518 - fee_discovery - INFO - Processing King Henry VIII School (https://www.csfoundation.org.uk/supporting-families-with-flexible-school-fee-payments/)
+2025-06-10 15:32:15,565 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:32:15,566 - fee_discovery - INFO - Processing school 20/21: The Froebelian School
+2025-06-10 15:32:15,566 - fee_discovery - INFO - Processing The Froebelian School (https://www.froebelian.com/about-the-froebelian-school/what-it-costs/)
+2025-06-10 15:32:23,890 - fee_discovery - WARNING - Error using sent_tokenize: 
+**********************************************************************
+  Resource [93mpunkt_tab[0m not found.
+  Please use the NLTK Downloader to obtain the resource:
+
+  [31m>>> import nltk
+  >>> nltk.download('punkt_tab')
+  [0m
+  For more information see: https://www.nltk.org/data.html
+
+  Attempted to load [93mtokenizers/punkt_tab/english/[0m
+
+  Searched in:
+    - 'C:\\Users\\James/nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\share\\nltk_data'
+    - 'C:\\Program Files\\WindowsApps\\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\\lib\\nltk_data'
+    - 'C:\\Users\\James\\AppData\\Roaming\\nltk_data'
+    - 'C:\\nltk_data'
+    - 'D:\\nltk_data'
+    - 'E:\\nltk_data'
+**********************************************************************
+. Using fallback tokenization.
+2025-06-10 15:32:23,994 - fee_discovery - INFO - Results saved to test_output\fee_descriptors_20250610-153223.json
+2025-06-10 15:32:23,994 - fee_discovery - INFO - Summary: 18 successful, 0 with no descriptors, 2 failed
+2025-06-10 15:32:23,995 - fee_discovery - INFO - Processing school 21/21: Bronte House
+2025-06-10 15:32:23,995 - fee_discovery - INFO - Processing Bronte House (https://www.isc.co.uk/schools/england/yorkshire-area-west/bradford/bronte-house/)
+2025-06-10 15:32:25,749 - fee_discovery - WARNING - Failed to fetch https://www.isc.co.uk/schools/england/yorkshire-area-west/bradford/bronte-house/: HTTP 403
+2025-06-10 15:32:25,846 - fee_discovery - INFO - Results saved to test_output\fee_descriptors_20250610-153225.json
+2025-06-10 15:32:25,846 - fee_discovery - INFO - Summary: 18 successful, 0 with no descriptors, 3 failed
+2025-06-10 15:32:25,846 - fee_discovery - INFO - Discovery process completed. Processed 21 schools.
+2025-06-10 15:32:25,846 - test_fee_discovery - INFO - Fee Discovery Test completed successfully

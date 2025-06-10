@@ -1,0 +1,47 @@
+[
+  {
+    "domain": "carletonhouse.co.uk",
+    "school_name": "Carleton House Preparatory School",
+    "fees_url": "https://carletonhouse.co.uk/",
+    "timestamp": "2025-06-10T15:25:02.598052",
+    "fee_descriptors": [],
+    "status": "no_descriptors_found",
+    "error": null
+  },
+  {
+    "domain": "cransleyschool.org.uk",
+    "school_name": "Cransley School",
+    "fees_url": "https://cransleyschool.com/fees",
+    "timestamp": "2025-06-10T15:25:09.967003",
+    "fee_descriptors": [],
+    "status": "no_descriptors_found",
+    "error": null
+  },
+  {
+    "domain": "leicestergrammar.org.uk",
+    "school_name": "Leicester Grammar School",
+    "fees_url": "https://www.lgs-senior.org.uk/fees",
+    "timestamp": "2025-06-10T15:25:17.155106",
+    "fee_descriptors": [],
+    "status": "no_descriptors_found",
+    "error": null
+  },
+  {
+    "domain": "lpebl-kt.com",
+    "school_name": "La Petite Ecole Bilingue",
+    "fees_url": "https://www.international-schools-database.com/in/paris/la-petite-ecole-bilingue-stewart-international-school-paris/fees",
+    "timestamp": "2025-06-10T15:25:23.451966",
+    "fee_descriptors": [],
+    "status": "no_descriptors_found",
+    "error": null
+  },
+  {
+    "domain": "ladylanepark.co.uk",
+    "school_name": "Lady Lane Park Preparatory School",
+    "fees_url": "https://www.ladylaneparkschool.co.uk/admissions/school-fees/",
+    "timestamp": "2025-06-10T15:25:32.182758",
+    "fee_descriptors": [],
+    "status": "no_descriptors_found",
+    "error": null
+  }
+]
