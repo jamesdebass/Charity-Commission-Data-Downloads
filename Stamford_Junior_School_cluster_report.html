@@ -1,0 +1,457 @@
+
+            <html>
+            <head>
+                <title>Stamford Junior School Cluster Report</title>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .cluster-summary {
+                        background-color: #f8f9fa;
+                        padding: 15px;
+                        border-radius: 5px;
+                        margin-bottom: 20px;
+                    }
+                    .metric { font-weight: bold; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                    }
+                    th, td {
+                        border: 1px solid #ddd;
+                        padding: 12px;
+                        text-align: left;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                        cursor: pointer;
+                    }
+                    tr:nth-child(even) {
+                        background-color: #f9f9f9;
+                    }
+                    tr:hover {
+                        background-color: #f5f5f5;
+                    }
+                    .warning { color: #856404; background-color: #fff3cd !important; }
+                    .success { color: #155724; background-color: #d4edda !important; }
+                    .pupil-change {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .change-percent {
+                        font-weight: bold;
+                    }
+                    .change-number {
+                        font-size: 0.9em;
+                        color: #666;
+                    }
+                    .map-container {
+                        height: 400px;
+                        margin: 20px 0;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .historical-data {
+                        margin: 20px 0;
+                        padding: 15px;
+                        background-color: white;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .export-buttons {
+                        margin: 20px 0;
+                    }
+                    .export-buttons button {
+                        padding: 8px 15px;
+                        margin-right: 10px;
+                        border: none;
+                        border-radius: 4px;
+                        background-color: #007bff;
+                        color: white;
+                        cursor: pointer;
+                    }
+                    .export-buttons button:hover {
+                        background-color: #0056b3;
+                    }
+                    .timestamp {
+                        color: #666;
+                        font-size: 0.8em;
+                        margin-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>Stamford Junior School Cluster Report</h1>
+                
+                <div class="export-buttons">
+                    <button onclick="exportToPDF()">Export to PDF</button>
+                    <button onclick="exportToExcel()">Export to Excel</button>
+                </div>
+                
+                <div class="cluster-summary">
+                    <h2>Cluster Summary</h2>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Number of Schools</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>Geographic Center</td>
+                            <td>52.6783, -0.4511</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum Distance Between Schools</td>
+                            <td>10.5 km</td>
+                        </tr>
+                        <tr>
+                            <td>Total Pupils</td>
+                            <td>876</td>
+                        </tr>
+                        <tr>
+                            <td>Average Utilization</td>
+                            <td>83.0%</td>
+                        </tr>
+                        <tr>
+                            <td>Underutilized Schools</td>
+                            <td>0</td>
+                        </tr>
+            
+                        <tr>
+                            <td>Average Pupil Change (3yr)</td>
+                            <td>-4.5%</td>
+                        </tr>
+                
+                    </table>
+                </div>
+                
+                <div class="map-container">
+                    <h2>Cluster Map</h2>
+                    <div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    
+        &lt;script&gt;
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        &lt;/script&gt;
+    
+    &lt;style&gt;html, body {width: 100%;height: 100%;margin: 0;padding: 0;}&lt;/style&gt;
+    &lt;style&gt;#map {position:absolute;top:0;bottom:0;right:0;left:0;}&lt;/style&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+    
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_bf55a8dda98b57fc8d208402cc3aafc4 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+        
+&lt;/head&gt;
+&lt;body&gt;
+    
+    
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_bf55a8dda98b57fc8d208402cc3aafc4&quot; &gt;&lt;/div&gt;
+        
+&lt;/body&gt;
+&lt;script&gt;
+    
+    
+            var map_bf55a8dda98b57fc8d208402cc3aafc4 = L.map(
+                &quot;map_bf55a8dda98b57fc8d208402cc3aafc4&quot;,
+                {
+                    center: [52.678325313983486, -0.4510702099098673],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 12,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_1231f243273ed6ac9e94e36570353d93 = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {&quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;, &quot;detectRetina&quot;: false, &quot;maxNativeZoom&quot;: 19, &quot;maxZoom&quot;: 19, &quot;minZoom&quot;: 0, &quot;noWrap&quot;: false, &quot;opacity&quot;: 1, &quot;subdomains&quot;: &quot;abc&quot;, &quot;tms&quot;: false}
+            );
+        
+    
+            tile_layer_1231f243273ed6ac9e94e36570353d93.addTo(map_bf55a8dda98b57fc8d208402cc3aafc4);
+        
+    
+            var marker_5270b71b3164ed63d28737f8abbbfa36 = L.marker(
+                [52.7379118696714, -0.44589257544767796],
+                {}
+            ).addTo(map_bf55a8dda98b57fc8d208402cc3aafc4);
+        
+    
+            var icon_f7bfac3a2b310903638573514670e855 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_5270b71b3164ed63d28737f8abbbfa36.setIcon(icon_f7bfac3a2b310903638573514670e855);
+        
+    
+        var popup_089306d7bc708662ec5a3ed917a29de8 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_ef52256a1154977a571e817ac9e1dce5 = $(`&lt;div id=&quot;html_ef52256a1154977a571e817ac9e1dce5&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Witham Hall School&lt;/b&gt;&lt;br&gt;                     URN: 120727&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 242&lt;br&gt;                     Capacity: 270.0&lt;br&gt;                     Utilization: 89.6%                 &lt;/div&gt;`)[0];
+                popup_089306d7bc708662ec5a3ed917a29de8.setContent(html_ef52256a1154977a571e817ac9e1dce5);
+            
+        
+
+        marker_5270b71b3164ed63d28737f8abbbfa36.bindPopup(popup_089306d7bc708662ec5a3ed917a29de8)
+        ;
+
+        
+    
+    
+            var marker_30753cf0429036a77ab5118642e2dd66 = L.marker(
+                [52.65083491879324, -0.4251666778149431],
+                {}
+            ).addTo(map_bf55a8dda98b57fc8d208402cc3aafc4);
+        
+    
+            var icon_81bcf2008431cfef2f451c0f746e0363 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_30753cf0429036a77ab5118642e2dd66.setIcon(icon_81bcf2008431cfef2f451c0f746e0363);
+        
+    
+        var popup_149cd425e033f271b77aa150eac2e651 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_80a084d7cf98e97b8e4dff2c2d9f61c3 = $(`&lt;div id=&quot;html_80a084d7cf98e97b8e4dff2c2d9f61c3&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Copthill Independent Day School &amp; Nursery&lt;/b&gt;&lt;br&gt;                     URN: 120741&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 300&lt;br&gt;                     Capacity: 360.0&lt;br&gt;                     Utilization: 83.3%                 &lt;/div&gt;`)[0];
+                popup_149cd425e033f271b77aa150eac2e651.setContent(html_80a084d7cf98e97b8e4dff2c2d9f61c3);
+            
+        
+
+        marker_30753cf0429036a77ab5118642e2dd66.bindPopup(popup_149cd425e033f271b77aa150eac2e651)
+        ;
+
+        
+    
+    
+            var marker_5a20afdffe69aada9066825edb1006b4 = L.marker(
+                [52.64622915348581, -0.48215137646698075],
+                {}
+            ).addTo(map_bf55a8dda98b57fc8d208402cc3aafc4);
+        
+    
+            var icon_07771faa400db23d07bc22a6e6b96722 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_5a20afdffe69aada9066825edb1006b4.setIcon(icon_07771faa400db23d07bc22a6e6b96722);
+        
+    
+        var popup_3480193135e8741a7e8ca4709514e6f6 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_e36b2ed086a8a61ed0537e69befc641a = $(`&lt;div id=&quot;html_e36b2ed086a8a61ed0537e69befc641a&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Stamford Junior School&lt;/b&gt;&lt;br&gt;                     URN: 132760&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 334&lt;br&gt;                     Capacity: 440.0&lt;br&gt;                     Utilization: 75.9%                 &lt;/div&gt;`)[0];
+                popup_3480193135e8741a7e8ca4709514e6f6.setContent(html_e36b2ed086a8a61ed0537e69befc641a);
+            
+        
+
+        marker_5a20afdffe69aada9066825edb1006b4.bindPopup(popup_3480193135e8741a7e8ca4709514e6f6)
+        ;
+
+        
+    
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div>
+                </div>
+            
+                <div class="historical-data">
+                    <h2>Historical Pupil Numbers</h2>
+                    <table id="pupilNumbersTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Witham Hall School</td>
+                    <td>N/A</td><td>252</td><td>250</td><td>242</td></tr>
+                        <tr>
+                            <td>Copthill Independent Day School & Nursery</td>
+                    <td>N/A</td><td>296</td><td>294</td><td>300</td></tr>
+                        <tr>
+                            <td>Stamford Junior School</td>
+                    <td>N/A</td><td>375</td><td>363</td><td>334</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="historical-data">
+                    <h2>Historical Utilization Rates</h2>
+                    <table id="utilizationTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Witham Hall School</td>
+                    <td>N/A</td><td>93.3%</td><td>92.6%</td><td>89.6%</td></tr>
+                        <tr>
+                            <td>Copthill Independent Day School & Nursery</td>
+                    <td>N/A</td><td>82.2%</td><td>81.7%</td><td>83.3%</td></tr>
+                        <tr>
+                            <td>Stamford Junior School</td>
+                    <td>N/A</td><td>85.2%</td><td>82.5%</td><td>75.9%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h2>Schools in Cluster</h2>
+                <table id="schoolsTable" class="display">
+                    <thead>
+                        <tr>
+                            <th>School Name</th>
+                            <th>URN</th>
+                            <th>Type</th>
+                            <th>Postcode</th>
+                            <th>Pupils</th>
+                            <th>Capacity</th>
+                            <th>Utilization</th>
+                            <th>3yr Change</th>
+                            <th>Distance to Center</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            
+                        <tr class="">
+                            <td>Witham Hall School</td>
+                            <td>120727</td>
+                            <td>Other independent school</td>
+                            <td>PE10 0JJ</td>
+                            <td>242</td>
+                            <td>270.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-4%</span>
+                    <span class="change-number">(-10 pupils)</span>
+                </div>
+            </td>
+                            <td>6.6 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>Copthill Independent Day School & Nursery</td>
+                            <td>120741</td>
+                            <td>Other independent school</td>
+                            <td>PE9 3AD</td>
+                            <td>300</td>
+                            <td>360.0</td>
+                            <td>N/A</td>
+                            <td class="success">
+                <div class="pupil-change">
+                    <span class="change-percent">+1%</span>
+                    <span class="change-number">(+4 pupils)</span>
+                </div>
+            </td>
+                            <td>3.5 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>Stamford Junior School</td>
+                            <td>132760</td>
+                            <td>Other independent school</td>
+                            <td>PE9 2LR</td>
+                            <td>334</td>
+                            <td>440.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-11%</span>
+                    <span class="change-number">(-41 pupils)</span>
+                </div>
+            </td>
+                            <td>4.1 km</td>
+                        </tr>
+                    
+                    </tbody>
+                </table>
+                
+                <div class="timestamp">
+                    Report generated on: 2025-04-22 14:31:39
+                </div>
+
+                <script>
+                    $(document).ready(function() {
+                        $('#schoolsTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#pupilNumbersTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#utilizationTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                    });
+                    
+                    function exportToPDF() {
+                        window.print();
+                    }
+                    
+                    function exportToExcel() {
+                        var tables = ['schoolsTable', 'pupilNumbersTable', 'utilizationTable'];
+                        var zip = new JSZip();
+                        
+                        tables.forEach(function(tableId) {
+                            if (document.getElementById(tableId)) {
+                                var table = document.getElementById(tableId);
+                                var html = table.outerHTML;
+                                zip.file(tableId + '.xls', html);
+                            }
+                        });
+                        
+                        zip.generateAsync({type:"blob"})
+                        .then(function(content) {
+                            var link = document.createElement('a');
+                            link.download = 'Stamford_Junior_School_cluster_report.zip';
+                            link.href = URL.createObjectURL(content);
+                            link.click();
+                        });
+                    }
+                </script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+            </body>
+            </html>
+            

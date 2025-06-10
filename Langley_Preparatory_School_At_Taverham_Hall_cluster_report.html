@@ -1,0 +1,463 @@
+
+            <html>
+            <head>
+                <title>Langley Preparatory School At Taverham Hall Cluster Report</title>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .cluster-summary {
+                        background-color: #f8f9fa;
+                        padding: 15px;
+                        border-radius: 5px;
+                        margin-bottom: 20px;
+                    }
+                    .metric { font-weight: bold; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                    }
+                    th, td {
+                        border: 1px solid #ddd;
+                        padding: 12px;
+                        text-align: left;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                        cursor: pointer;
+                    }
+                    tr:nth-child(even) {
+                        background-color: #f9f9f9;
+                    }
+                    tr:hover {
+                        background-color: #f5f5f5;
+                    }
+                    .warning { color: #856404; background-color: #fff3cd !important; }
+                    .success { color: #155724; background-color: #d4edda !important; }
+                    .pupil-change {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .change-percent {
+                        font-weight: bold;
+                    }
+                    .change-number {
+                        font-size: 0.9em;
+                        color: #666;
+                    }
+                    .map-container {
+                        height: 400px;
+                        margin: 20px 0;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .historical-data {
+                        margin: 20px 0;
+                        padding: 15px;
+                        background-color: white;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .export-buttons {
+                        margin: 20px 0;
+                    }
+                    .export-buttons button {
+                        padding: 8px 15px;
+                        margin-right: 10px;
+                        border: none;
+                        border-radius: 4px;
+                        background-color: #007bff;
+                        color: white;
+                        cursor: pointer;
+                    }
+                    .export-buttons button:hover {
+                        background-color: #0056b3;
+                    }
+                    .timestamp {
+                        color: #666;
+                        font-size: 0.8em;
+                        margin-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>Langley Preparatory School At Taverham Hall Cluster Report</h1>
+                
+                <div class="export-buttons">
+                    <button onclick="exportToPDF()">Export to PDF</button>
+                    <button onclick="exportToExcel()">Export to Excel</button>
+                </div>
+                
+                <div class="cluster-summary">
+                    <h2>Cluster Summary</h2>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Number of Schools</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>Geographic Center</td>
+                            <td>52.6439, 1.2471</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum Distance Between Schools</td>
+                            <td>9.7 km</td>
+                        </tr>
+                        <tr>
+                            <td>Total Pupils</td>
+                            <td>954</td>
+                        </tr>
+                        <tr>
+                            <td>Average Utilization</td>
+                            <td>77.0%</td>
+                        </tr>
+                        <tr>
+                            <td>Underutilized Schools</td>
+                            <td>1</td>
+                        </tr>
+            
+                        <tr>
+                            <td>Average Pupil Change (3yr)</td>
+                            <td>-5.9%</td>
+                        </tr>
+                
+                    </table>
+                </div>
+                
+                <div class="map-container">
+                    <h2>Cluster Map</h2>
+                    <div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    
+        &lt;script&gt;
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        &lt;/script&gt;
+    
+    &lt;style&gt;html, body {width: 100%;height: 100%;margin: 0;padding: 0;}&lt;/style&gt;
+    &lt;style&gt;#map {position:absolute;top:0;bottom:0;right:0;left:0;}&lt;/style&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+    
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_53724c591c2c8eb359a704404ee422bf {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+        
+&lt;/head&gt;
+&lt;body&gt;
+    
+    
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_53724c591c2c8eb359a704404ee422bf&quot; &gt;&lt;/div&gt;
+        
+&lt;/body&gt;
+&lt;script&gt;
+    
+    
+            var map_53724c591c2c8eb359a704404ee422bf = L.map(
+                &quot;map_53724c591c2c8eb359a704404ee422bf&quot;,
+                {
+                    center: [52.6438993913283, 1.2470677402164716],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 12,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_dae414b85811d39f1a6900b6c9a2e11b = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {&quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;, &quot;detectRetina&quot;: false, &quot;maxNativeZoom&quot;: 19, &quot;maxZoom&quot;: 19, &quot;minZoom&quot;: 0, &quot;noWrap&quot;: false, &quot;opacity&quot;: 1, &quot;subdomains&quot;: &quot;abc&quot;, &quot;tms&quot;: false}
+            );
+        
+    
+            tile_layer_dae414b85811d39f1a6900b6c9a2e11b.addTo(map_53724c591c2c8eb359a704404ee422bf);
+        
+    
+            var marker_8ae068d83d690b4c1a252169f483f292 = L.marker(
+                [52.6790689787429, 1.180187459271006],
+                {}
+            ).addTo(map_53724c591c2c8eb359a704404ee422bf);
+        
+    
+            var icon_7cdee479fb11fab1cac641f4874e77d6 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;red&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_8ae068d83d690b4c1a252169f483f292.setIcon(icon_7cdee479fb11fab1cac641f4874e77d6);
+        
+    
+        var popup_3fee27484176eb5421a3265a675b84e6 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_8c8b4d81f6162f788ecda36e96a33aa9 = $(`&lt;div id=&quot;html_8c8b4d81f6162f788ecda36e96a33aa9&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                 &lt;b&gt;Langley Preparatory School At Taverham Hall&lt;/b&gt;&lt;br&gt;                 URN: 121225&lt;br&gt;                 Type: Other independent school&lt;br&gt;                 Pupils: 319&lt;br&gt;                 Capacity: 476.0&lt;br&gt;                 Utilization: 67.0%             &lt;/div&gt;`)[0];
+                popup_3fee27484176eb5421a3265a675b84e6.setContent(html_8c8b4d81f6162f788ecda36e96a33aa9);
+            
+        
+
+        marker_8ae068d83d690b4c1a252169f483f292.bindPopup(popup_3fee27484176eb5421a3265a675b84e6)
+        ;
+
+        
+    
+    
+            var marker_3e1ba8ddc277306d4308d9f374a5b2a9 = L.marker(
+                [52.61832787262194, 1.283604966798217],
+                {}
+            ).addTo(map_53724c591c2c8eb359a704404ee422bf);
+        
+    
+            var icon_a496faa3701b21c79c70c9d7d7d07c8d = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_3e1ba8ddc277306d4308d9f374a5b2a9.setIcon(icon_a496faa3701b21c79c70c9d7d7d07c8d);
+        
+    
+        var popup_1cb6d910073185b4954487db00415b27 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_6b8a622eaecdf9cf32767a1da03c1ad6 = $(`&lt;div id=&quot;html_6b8a622eaecdf9cf32767a1da03c1ad6&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                 &lt;b&gt;Town Close Co-Educational Preparatory School&lt;/b&gt;&lt;br&gt;                 URN: 121237&lt;br&gt;                 Type: Other independent school&lt;br&gt;                 Pupils: 454&lt;br&gt;                 Capacity: 556.0&lt;br&gt;                 Utilization: 81.7%             &lt;/div&gt;`)[0];
+                popup_1cb6d910073185b4954487db00415b27.setContent(html_6b8a622eaecdf9cf32767a1da03c1ad6);
+            
+        
+
+        marker_3e1ba8ddc277306d4308d9f374a5b2a9.bindPopup(popup_1cb6d910073185b4954487db00415b27)
+        ;
+
+        
+    
+    
+            var marker_57e9df1503d575c3f2ebd9218d1c2da5 = L.marker(
+                [52.634301322620075, 1.2774107945801918],
+                {}
+            ).addTo(map_53724c591c2c8eb359a704404ee422bf);
+        
+    
+            var icon_9a4dc84b9f16cef6e47696fafc866521 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_57e9df1503d575c3f2ebd9218d1c2da5.setIcon(icon_9a4dc84b9f16cef6e47696fafc866521);
+        
+    
+        var popup_c5786a440632b0a2e197bdc566008f98 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_4be8399524e87d421883d9f1d62e3b8d = $(`&lt;div id=&quot;html_4be8399524e87d421883d9f1d62e3b8d&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                 &lt;b&gt;Notre Dame Preparatory School (Norwich) Limited&lt;/b&gt;&lt;br&gt;                 URN: 121239&lt;br&gt;                 Type: Other independent school&lt;br&gt;                 Pupils: 181&lt;br&gt;                 Capacity: 220.0&lt;br&gt;                 Utilization: 82.3%             &lt;/div&gt;`)[0];
+                popup_c5786a440632b0a2e197bdc566008f98.setContent(html_4be8399524e87d421883d9f1d62e3b8d);
+            
+        
+
+        marker_57e9df1503d575c3f2ebd9218d1c2da5.bindPopup(popup_c5786a440632b0a2e197bdc566008f98)
+        ;
+
+        
+    
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div>
+                </div>
+            
+                <div class="historical-data">
+                    <h2>Historical Pupil Numbers</h2>
+                    <table id="pupilNumbersTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                                <th>2021</th>
+                                <th>2022</th>
+                                <th>2023</th>
+                                <th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            
+                    <tr>
+                        <td>Langley Preparatory School At Taverham Hall</td>
+                <td>354</td><td>330</td><td>349</td><td>319</td></tr>
+                    <tr>
+                        <td>Town Close Co-Educational Preparatory School</td>
+                <td>457</td><td>463</td><td>450</td><td>454</td></tr>
+                    <tr>
+                        <td>Notre Dame Preparatory School (Norwich) Limited</td>
+                <td>195</td><td>177</td><td>176</td><td>181</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="historical-data">
+                    <h2>Historical Utilization Rates</h2>
+                    <table id="utilizationTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                                <th>2021</th>
+                                <th>2022</th>
+                                <th>2023</th>
+                                <th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            
+                    <tr>
+                        <td>Langley Preparatory School At Taverham Hall</td>
+                <td>74.4%</td><td>69.3%</td><td>73.3%</td><td>67.0%</td></tr>
+                    <tr>
+                        <td>Town Close Co-Educational Preparatory School</td>
+                <td>82.2%</td><td>83.3%</td><td>80.9%</td><td>81.7%</td></tr>
+                    <tr>
+                        <td>Notre Dame Preparatory School (Norwich) Limited</td>
+                <td>88.6%</td><td>80.5%</td><td>80.0%</td><td>82.3%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            
+                <h2>Schools in Cluster</h2>
+                <table id="schoolsTable" class="display">
+                    <thead>
+                        <tr>
+                            <th>School Name</th>
+                            <th>URN</th>
+                            <th>Type</th>
+                            <th>Postcode</th>
+                            <th>Pupils</th>
+                            <th>Capacity</th>
+                            <th>Utilization</th>
+                            <th>3yr Change</th>
+                            <th>Distance to Center</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            
+                    <tr class="warning">
+                        <td>Langley Preparatory School At Taverham Hall</td>
+                        <td>121225</td>
+                        <td>Other independent school</td>
+                        <td>NR8 6HU</td>
+                        <td>319</td>
+                        <td>476.0</td>
+                        <td>67.0%</td>
+                        <td class="warning">
+                        <div class="pupil-change">
+                            <span class="change-percent">-10%</span>
+                            <span class="change-number">(-35 pupils)</span>
+                        </div>
+                    </td>
+                        <td>6.0 km</td>
+                    </tr>
+                
+                    <tr class="">
+                        <td>Town Close Co-Educational Preparatory School</td>
+                        <td>121237</td>
+                        <td>Other independent school</td>
+                        <td>NR2 2LR</td>
+                        <td>454</td>
+                        <td>556.0</td>
+                        <td>81.7%</td>
+                        <td class="warning">
+                        <div class="pupil-change">
+                            <span class="change-percent">-1%</span>
+                            <span class="change-number">(-3 pupils)</span>
+                        </div>
+                    </td>
+                        <td>3.8 km</td>
+                    </tr>
+                
+                    <tr class="">
+                        <td>Notre Dame Preparatory School (Norwich) Limited</td>
+                        <td>121239</td>
+                        <td>Other independent school</td>
+                        <td>NR2 3TA</td>
+                        <td>181</td>
+                        <td>220.0</td>
+                        <td>82.3%</td>
+                        <td class="warning">
+                        <div class="pupil-change">
+                            <span class="change-percent">-7%</span>
+                            <span class="change-number">(-14 pupils)</span>
+                        </div>
+                    </td>
+                        <td>2.3 km</td>
+                    </tr>
+                
+                    </tbody>
+                </table>
+                
+                <div class="timestamp">
+                    Report generated on: 2024-12-07 12:18:35
+                </div>
+
+                <script>
+                    $(document).ready(function() {
+                        $('#schoolsTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#pupilNumbersTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#utilizationTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                    });
+                    
+                    function exportToPDF() {
+                        window.print();
+                    }
+                    
+                    function exportToExcel() {
+                        var tables = ['schoolsTable', 'pupilNumbersTable', 'utilizationTable'];
+                        var zip = new JSZip();
+                        
+                        tables.forEach(function(tableId) {
+                            if (document.getElementById(tableId)) {
+                                var table = document.getElementById(tableId);
+                                var html = table.outerHTML;
+                                zip.file(tableId + '.xls', html);
+                            }
+                        });
+                        
+                        zip.generateAsync({type:"blob"})
+                        .then(function(content) {
+                            var link = document.createElement('a');
+                            link.download = 'Langley_Preparatory_School_At_Taverham_Hall_cluster_report.zip';
+                            link.href = URL.createObjectURL(content);
+                            link.click();
+                        });
+                    }
+                </script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+            </body>
+            </html>
+            

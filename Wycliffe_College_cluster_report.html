@@ -1,0 +1,457 @@
+
+            <html>
+            <head>
+                <title>Wycliffe College Cluster Report</title>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .cluster-summary {
+                        background-color: #f8f9fa;
+                        padding: 15px;
+                        border-radius: 5px;
+                        margin-bottom: 20px;
+                    }
+                    .metric { font-weight: bold; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                    }
+                    th, td {
+                        border: 1px solid #ddd;
+                        padding: 12px;
+                        text-align: left;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                        cursor: pointer;
+                    }
+                    tr:nth-child(even) {
+                        background-color: #f9f9f9;
+                    }
+                    tr:hover {
+                        background-color: #f5f5f5;
+                    }
+                    .warning { color: #856404; background-color: #fff3cd !important; }
+                    .success { color: #155724; background-color: #d4edda !important; }
+                    .pupil-change {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .change-percent {
+                        font-weight: bold;
+                    }
+                    .change-number {
+                        font-size: 0.9em;
+                        color: #666;
+                    }
+                    .map-container {
+                        height: 400px;
+                        margin: 20px 0;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .historical-data {
+                        margin: 20px 0;
+                        padding: 15px;
+                        background-color: white;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .export-buttons {
+                        margin: 20px 0;
+                    }
+                    .export-buttons button {
+                        padding: 8px 15px;
+                        margin-right: 10px;
+                        border: none;
+                        border-radius: 4px;
+                        background-color: #007bff;
+                        color: white;
+                        cursor: pointer;
+                    }
+                    .export-buttons button:hover {
+                        background-color: #0056b3;
+                    }
+                    .timestamp {
+                        color: #666;
+                        font-size: 0.8em;
+                        margin-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>Wycliffe College Cluster Report</h1>
+                
+                <div class="export-buttons">
+                    <button onclick="exportToPDF()">Export to PDF</button>
+                    <button onclick="exportToExcel()">Export to Excel</button>
+                </div>
+                
+                <div class="cluster-summary">
+                    <h2>Cluster Summary</h2>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Number of Schools</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>Geographic Center</td>
+                            <td>51.6831, -2.2300</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum Distance Between Schools</td>
+                            <td>16.4 km</td>
+                        </tr>
+                        <tr>
+                            <td>Total Pupils</td>
+                            <td>1767</td>
+                        </tr>
+                        <tr>
+                            <td>Average Utilization</td>
+                            <td>86.9%</td>
+                        </tr>
+                        <tr>
+                            <td>Underutilized Schools</td>
+                            <td>1</td>
+                        </tr>
+            
+                        <tr>
+                            <td>Average Pupil Change (3yr)</td>
+                            <td>17.2%</td>
+                        </tr>
+                
+                    </table>
+                </div>
+                
+                <div class="map-container">
+                    <h2>Cluster Map</h2>
+                    <div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    
+        &lt;script&gt;
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        &lt;/script&gt;
+    
+    &lt;style&gt;html, body {width: 100%;height: 100%;margin: 0;padding: 0;}&lt;/style&gt;
+    &lt;style&gt;#map {position:absolute;top:0;bottom:0;right:0;left:0;}&lt;/style&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+    
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_e4e37bec8b9ff69fd74ab5ae06c83470 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+        
+&lt;/head&gt;
+&lt;body&gt;
+    
+    
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_e4e37bec8b9ff69fd74ab5ae06c83470&quot; &gt;&lt;/div&gt;
+        
+&lt;/body&gt;
+&lt;script&gt;
+    
+    
+            var map_e4e37bec8b9ff69fd74ab5ae06c83470 = L.map(
+                &quot;map_e4e37bec8b9ff69fd74ab5ae06c83470&quot;,
+                {
+                    center: [51.68313348634373, -2.230009976874365],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 12,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_6f0972885c6262896d9f50fedd947758 = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {&quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;, &quot;detectRetina&quot;: false, &quot;maxNativeZoom&quot;: 19, &quot;maxZoom&quot;: 19, &quot;minZoom&quot;: 0, &quot;noWrap&quot;: false, &quot;opacity&quot;: 1, &quot;subdomains&quot;: &quot;abc&quot;, &quot;tms&quot;: false}
+            );
+        
+    
+            tile_layer_6f0972885c6262896d9f50fedd947758.addTo(map_e4e37bec8b9ff69fd74ab5ae06c83470);
+        
+    
+            var marker_39b03b5df682bd72e7f7d567c63e8a9d = L.marker(
+                [51.70045166988504, -2.2117312786792658],
+                {}
+            ).addTo(map_e4e37bec8b9ff69fd74ab5ae06c83470);
+        
+    
+            var icon_b563d2069dd0cb7cc0ececf26bb660d2 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_39b03b5df682bd72e7f7d567c63e8a9d.setIcon(icon_b563d2069dd0cb7cc0ececf26bb660d2);
+        
+    
+        var popup_f036a2b8e887b881f90469b7f53bc6fd = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_0e893c07223e84fe63af6a46c2d3e314 = $(`&lt;div id=&quot;html_0e893c07223e84fe63af6a46c2d3e314&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Beaudesert Park School&lt;/b&gt;&lt;br&gt;                     URN: 115786&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 397&lt;br&gt;                     Capacity: 402.0&lt;br&gt;                     Utilization: 98.8%                 &lt;/div&gt;`)[0];
+                popup_f036a2b8e887b881f90469b7f53bc6fd.setContent(html_0e893c07223e84fe63af6a46c2d3e314);
+            
+        
+
+        marker_39b03b5df682bd72e7f7d567c63e8a9d.bindPopup(popup_f036a2b8e887b881f90469b7f53bc6fd)
+        ;
+
+        
+    
+    
+            var marker_f9fab333fc1c6d280498d87f514062cf = L.marker(
+                [51.74367277089513, -2.2800786232026025],
+                {}
+            ).addTo(map_e4e37bec8b9ff69fd74ab5ae06c83470);
+        
+    
+            var icon_dea6e09b7acc890bc2a8ac74fc1f8e9a = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;red&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_f9fab333fc1c6d280498d87f514062cf.setIcon(icon_dea6e09b7acc890bc2a8ac74fc1f8e9a);
+        
+    
+        var popup_a8e5243796c4e9fac5b0c83b6c2267dd = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_759b755ce637468e7177fe949751f225 = $(`&lt;div id=&quot;html_759b755ce637468e7177fe949751f225&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Wycliffe College&lt;/b&gt;&lt;br&gt;                     URN: 115788&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 631&lt;br&gt;                     Capacity: 915.0&lt;br&gt;                     Utilization: 69.0%                 &lt;/div&gt;`)[0];
+                popup_a8e5243796c4e9fac5b0c83b6c2267dd.setContent(html_759b755ce637468e7177fe949751f225);
+            
+        
+
+        marker_f9fab333fc1c6d280498d87f514062cf.bindPopup(popup_a8e5243796c4e9fac5b0c83b6c2267dd)
+        ;
+
+        
+    
+    
+            var marker_6cebd918636e16ba872a519c252f8a19 = L.marker(
+                [51.60527601825101, -2.1982200287412264],
+                {}
+            ).addTo(map_e4e37bec8b9ff69fd74ab5ae06c83470);
+        
+    
+            var icon_e3f3fa6b3014d5b847368c51dae80ec8 = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_6cebd918636e16ba872a519c252f8a19.setIcon(icon_e3f3fa6b3014d5b847368c51dae80ec8);
+        
+    
+        var popup_ad80596b4ed1de6c246a2f449763f5b7 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_ae5d341e64c47d549bc4fcaca0fe9edb = $(`&lt;div id=&quot;html_ae5d341e64c47d549bc4fcaca0fe9edb&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Westonbirt School&lt;/b&gt;&lt;br&gt;                     URN: 115789&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 739&lt;br&gt;                     Capacity: 795.0&lt;br&gt;                     Utilization: 93.0%                 &lt;/div&gt;`)[0];
+                popup_ad80596b4ed1de6c246a2f449763f5b7.setContent(html_ae5d341e64c47d549bc4fcaca0fe9edb);
+            
+        
+
+        marker_6cebd918636e16ba872a519c252f8a19.bindPopup(popup_ad80596b4ed1de6c246a2f449763f5b7)
+        ;
+
+        
+    
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div>
+                </div>
+            
+                <div class="historical-data">
+                    <h2>Historical Pupil Numbers</h2>
+                    <table id="pupilNumbersTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Beaudesert Park School</td>
+                    <td>419</td><td>394</td><td>395</td><td>397</td></tr>
+                        <tr>
+                            <td>Wycliffe College</td>
+                    <td>707</td><td>631</td><td>629</td><td>631</td></tr>
+                        <tr>
+                            <td>Westonbirt School</td>
+                    <td>441</td><td>540</td><td>611</td><td>739</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="historical-data">
+                    <h2>Historical Utilization Rates</h2>
+                    <table id="utilizationTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Beaudesert Park School</td>
+                    <td>104.2%</td><td>98.0%</td><td>98.3%</td><td>98.8%</td></tr>
+                        <tr>
+                            <td>Wycliffe College</td>
+                    <td>77.3%</td><td>69.0%</td><td>68.7%</td><td>69.0%</td></tr>
+                        <tr>
+                            <td>Westonbirt School</td>
+                    <td>55.5%</td><td>67.9%</td><td>76.9%</td><td>93.0%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h2>Schools in Cluster</h2>
+                <table id="schoolsTable" class="display">
+                    <thead>
+                        <tr>
+                            <th>School Name</th>
+                            <th>URN</th>
+                            <th>Type</th>
+                            <th>Postcode</th>
+                            <th>Pupils</th>
+                            <th>Capacity</th>
+                            <th>Utilization</th>
+                            <th>3yr Change</th>
+                            <th>Distance to Center</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            
+                        <tr class="">
+                            <td>Beaudesert Park School</td>
+                            <td>115786</td>
+                            <td>Other independent school</td>
+                            <td>GL6 9AF</td>
+                            <td>397</td>
+                            <td>402.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-5%</span>
+                    <span class="change-number">(-22 pupils)</span>
+                </div>
+            </td>
+                            <td>2.3 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>Wycliffe College</td>
+                            <td>115788</td>
+                            <td>Other independent school</td>
+                            <td>GL10 2JQ</td>
+                            <td>631</td>
+                            <td>915.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-11%</span>
+                    <span class="change-number">(-76 pupils)</span>
+                </div>
+            </td>
+                            <td>7.6 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>Westonbirt School</td>
+                            <td>115789</td>
+                            <td>Other independent school</td>
+                            <td>GL8 8QG</td>
+                            <td>739</td>
+                            <td>795.0</td>
+                            <td>N/A</td>
+                            <td class="success">
+                <div class="pupil-change">
+                    <span class="change-percent">+68%</span>
+                    <span class="change-number">(+298 pupils)</span>
+                </div>
+            </td>
+                            <td>8.9 km</td>
+                        </tr>
+                    
+                    </tbody>
+                </table>
+                
+                <div class="timestamp">
+                    Report generated on: 2025-03-26 15:56:25
+                </div>
+
+                <script>
+                    $(document).ready(function() {
+                        $('#schoolsTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#pupilNumbersTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#utilizationTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                    });
+                    
+                    function exportToPDF() {
+                        window.print();
+                    }
+                    
+                    function exportToExcel() {
+                        var tables = ['schoolsTable', 'pupilNumbersTable', 'utilizationTable'];
+                        var zip = new JSZip();
+                        
+                        tables.forEach(function(tableId) {
+                            if (document.getElementById(tableId)) {
+                                var table = document.getElementById(tableId);
+                                var html = table.outerHTML;
+                                zip.file(tableId + '.xls', html);
+                            }
+                        });
+                        
+                        zip.generateAsync({type:"blob"})
+                        .then(function(content) {
+                            var link = document.createElement('a');
+                            link.download = 'Wycliffe_College_cluster_report.zip';
+                            link.href = URL.createObjectURL(content);
+                            link.click();
+                        });
+                    }
+                </script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+            </body>
+            </html>
+            

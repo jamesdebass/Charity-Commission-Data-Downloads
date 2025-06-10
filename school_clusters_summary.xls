@@ -1,0 +1,208 @@
+<table id="clustersTable" class="display dataTable no-footer" role="grid" aria-describedby="clustersTable_info">
+                <thead>
+                    <tr role="row"><th class="sorting sorting_asc" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 586.867px;" aria-sort="ascending" aria-label="Cluster: activate to sort column descending">Cluster</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 190.783px;" aria-label="Schools: activate to sort column ascending">Schools</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 253.033px;" aria-label="Total Pupils: activate to sort column ascending">Total Pupils</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 301.1px;" aria-label="Avg Utilization: activate to sort column ascending">Avg Utilization</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 282.25px;" aria-label="Max Distance: activate to sort column ascending">Max Distance</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 359.883px;" aria-label="Avg Pupil Change: activate to sort column ascending">Avg Pupil Change</th><th class="sorting" tabindex="0" aria-controls="clustersTable" rowspan="1" colspan="1" style="width: 280.083px;" aria-label="Underutilized: activate to sort column ascending">Underutilized</th></tr>
+                </thead>
+                <tbody>
+        
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                <tr class="odd">
+                        <td class="sorting_1">Alleyn Court Preparatory School</td>
+                        <td>3</td>
+                        <td>630</td>
+                        <td>79.4%</td>
+                        <td>8.2 km</td>
+                        <td>1.6%</td>
+                        <td>0</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Avalon School</td>
+                        <td>3</td>
+                        <td>400</td>
+                        <td>74.6%</td>
+                        <td>14.5 km</td>
+                        <td>-2.8%</td>
+                        <td>1</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">Berkhampstead School</td>
+                        <td>3</td>
+                        <td>1006</td>
+                        <td>91.2%</td>
+                        <td>3.1 km</td>
+                        <td>0.7%</td>
+                        <td>0</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Chandlings Prep</td>
+                        <td>7</td>
+                        <td>2281</td>
+                        <td>83.9%</td>
+                        <td>11.3 km</td>
+                        <td>0.1%</td>
+                        <td>3</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">Copthorne Preparatory School</td>
+                        <td>6</td>
+                        <td>1835</td>
+                        <td>79.0%</td>
+                        <td>16.5 km</td>
+                        <td>-2.1%</td>
+                        <td>2</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Heathcote School</td>
+                        <td>7</td>
+                        <td>1344</td>
+                        <td>82.2%</td>
+                        <td>24.1 km</td>
+                        <td>1.1%</td>
+                        <td>2</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">King Edward VI Preparatory School</td>
+                        <td>5</td>
+                        <td>1513</td>
+                        <td>88.1%</td>
+                        <td>16.4 km</td>
+                        <td>4.4%</td>
+                        <td>1</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Lady Lane Park School &amp; Nursery</td>
+                        <td>4</td>
+                        <td>493</td>
+                        <td>77.2%</td>
+                        <td>8.9 km</td>
+                        <td>10.1%</td>
+                        <td>1</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">Moorlands School</td>
+                        <td>3</td>
+                        <td>521</td>
+                        <td>73.3%</td>
+                        <td>3.9 km</td>
+                        <td>-3.7%</td>
+                        <td>2</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Northbourne Park School</td>
+                        <td>4</td>
+                        <td>997</td>
+                        <td>90.9%</td>
+                        <td>19.4 km</td>
+                        <td>3.6%</td>
+                        <td>0</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">St Hilary's School</td>
+                        <td>9</td>
+                        <td>2643</td>
+                        <td>82.3%</td>
+                        <td>26.1 km</td>
+                        <td>15.5%</td>
+                        <td>3</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">St John's College School</td>
+                        <td>3</td>
+                        <td>1426</td>
+                        <td>94.4%</td>
+                        <td>2.6 km</td>
+                        <td>1.3%</td>
+                        <td>0</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">St Peter's School</td>
+                        <td>3</td>
+                        <td>638</td>
+                        <td>77.2%</td>
+                        <td>16.6 km</td>
+                        <td>9.4%</td>
+                        <td>1</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Stamford Junior School</td>
+                        <td>3</td>
+                        <td>876</td>
+                        <td>83.0%</td>
+                        <td>10.5 km</td>
+                        <td>-4.5%</td>
+                        <td>0</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">Swanbourne House School</td>
+                        <td>4</td>
+                        <td>1198</td>
+                        <td>75.0%</td>
+                        <td>16.1 km</td>
+                        <td>11.3%</td>
+                        <td>2</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Talbot House School</td>
+                        <td>6</td>
+                        <td>1587</td>
+                        <td>81.5%</td>
+                        <td>14.0 km</td>
+                        <td>-3.4%</td>
+                        <td>2</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">The Prebendal School</td>
+                        <td>3</td>
+                        <td>786</td>
+                        <td>68.4%</td>
+                        <td>6.2 km</td>
+                        <td>1.5%</td>
+                        <td>1</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">The Shrubbery School Ltd</td>
+                        <td>7</td>
+                        <td>2303</td>
+                        <td>81.7%</td>
+                        <td>13.6 km</td>
+                        <td>-4.7%</td>
+                        <td>1</td>
+                    </tr><tr class="odd">
+                        <td class="sorting_1">Vinehall School</td>
+                        <td>3</td>
+                        <td>878</td>
+                        <td>71.6%</td>
+                        <td>10.6 km</td>
+                        <td>-2.1%</td>
+                        <td>2</td>
+                    </tr><tr class="even">
+                        <td class="sorting_1">Winchester House School</td>
+                        <td>3</td>
+                        <td>831</td>
+                        <td>89.1%</td>
+                        <td>15.2 km</td>
+                        <td>4.8%</td>
+                        <td>0</td>
+                    </tr></tbody>
+            </table>

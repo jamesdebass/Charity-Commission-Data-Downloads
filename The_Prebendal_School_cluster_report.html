@@ -1,0 +1,457 @@
+
+            <html>
+            <head>
+                <title>The Prebendal School Cluster Report</title>
+                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+                <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+                <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .cluster-summary {
+                        background-color: #f8f9fa;
+                        padding: 15px;
+                        border-radius: 5px;
+                        margin-bottom: 20px;
+                    }
+                    .metric { font-weight: bold; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                    }
+                    th, td {
+                        border: 1px solid #ddd;
+                        padding: 12px;
+                        text-align: left;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                        cursor: pointer;
+                    }
+                    tr:nth-child(even) {
+                        background-color: #f9f9f9;
+                    }
+                    tr:hover {
+                        background-color: #f5f5f5;
+                    }
+                    .warning { color: #856404; background-color: #fff3cd !important; }
+                    .success { color: #155724; background-color: #d4edda !important; }
+                    .pupil-change {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .change-percent {
+                        font-weight: bold;
+                    }
+                    .change-number {
+                        font-size: 0.9em;
+                        color: #666;
+                    }
+                    .map-container {
+                        height: 400px;
+                        margin: 20px 0;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .historical-data {
+                        margin: 20px 0;
+                        padding: 15px;
+                        background-color: white;
+                        border: 1px solid #ddd;
+                        border-radius: 5px;
+                    }
+                    .export-buttons {
+                        margin: 20px 0;
+                    }
+                    .export-buttons button {
+                        padding: 8px 15px;
+                        margin-right: 10px;
+                        border: none;
+                        border-radius: 4px;
+                        background-color: #007bff;
+                        color: white;
+                        cursor: pointer;
+                    }
+                    .export-buttons button:hover {
+                        background-color: #0056b3;
+                    }
+                    .timestamp {
+                        color: #666;
+                        font-size: 0.8em;
+                        margin-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>The Prebendal School Cluster Report</h1>
+                
+                <div class="export-buttons">
+                    <button onclick="exportToPDF()">Export to PDF</button>
+                    <button onclick="exportToExcel()">Export to Excel</button>
+                </div>
+                
+                <div class="cluster-summary">
+                    <h2>Cluster Summary</h2>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                        <tr>
+                            <td>Number of Schools</td>
+                            <td>3</td>
+                        </tr>
+                        <tr>
+                            <td>Geographic Center</td>
+                            <td>50.8440, -0.7830</td>
+                        </tr>
+                        <tr>
+                            <td>Maximum Distance Between Schools</td>
+                            <td>6.2 km</td>
+                        </tr>
+                        <tr>
+                            <td>Total Pupils</td>
+                            <td>786</td>
+                        </tr>
+                        <tr>
+                            <td>Average Utilization</td>
+                            <td>68.4%</td>
+                        </tr>
+                        <tr>
+                            <td>Underutilized Schools</td>
+                            <td>1</td>
+                        </tr>
+            
+                        <tr>
+                            <td>Average Pupil Change (3yr)</td>
+                            <td>1.5%</td>
+                        </tr>
+                
+                    </table>
+                </div>
+                
+                <div class="map-container">
+                    <h2>Cluster Map</h2>
+                    <div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -> Trust Notebook</span><iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    
+    &lt;meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; /&gt;
+    
+        &lt;script&gt;
+            L_NO_TOUCH = false;
+            L_DISABLE_3D = false;
+        &lt;/script&gt;
+    
+    &lt;style&gt;html, body {width: 100%;height: 100%;margin: 0;padding: 0;}&lt;/style&gt;
+    &lt;style&gt;#map {position:absolute;top:0;bottom:0;right:0;left:0;}&lt;/style&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/&gt;
+    
+            &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; /&gt;
+            &lt;style&gt;
+                #map_f2dfa6336808f1ff197b31e6c7c1fa13 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            &lt;/style&gt;
+        
+&lt;/head&gt;
+&lt;body&gt;
+    
+    
+            &lt;div class=&quot;folium-map&quot; id=&quot;map_f2dfa6336808f1ff197b31e6c7c1fa13&quot; &gt;&lt;/div&gt;
+        
+&lt;/body&gt;
+&lt;script&gt;
+    
+    
+            var map_f2dfa6336808f1ff197b31e6c7c1fa13 = L.map(
+                &quot;map_f2dfa6336808f1ff197b31e6c7c1fa13&quot;,
+                {
+                    center: [50.843950552057294, -0.7829581108238197],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 12,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_0d411c9cc0de2750a8333911a758e35a = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {&quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;, &quot;detectRetina&quot;: false, &quot;maxNativeZoom&quot;: 19, &quot;maxZoom&quot;: 19, &quot;minZoom&quot;: 0, &quot;noWrap&quot;: false, &quot;opacity&quot;: 1, &quot;subdomains&quot;: &quot;abc&quot;, &quot;tms&quot;: false}
+            );
+        
+    
+            tile_layer_0d411c9cc0de2750a8333911a758e35a.addTo(map_f2dfa6336808f1ff197b31e6c7c1fa13);
+        
+    
+            var marker_61f67ff28ed37b540b2cef320801f32e = L.marker(
+                [50.85403143627789, -0.8266241882126004],
+                {}
+            ).addTo(map_f2dfa6336808f1ff197b31e6c7c1fa13);
+        
+    
+            var icon_978fba49e382853a60d43404de91938d = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_61f67ff28ed37b540b2cef320801f32e.setIcon(icon_978fba49e382853a60d43404de91938d);
+        
+    
+        var popup_33fefdb73483c2c6466bc4463f638be0 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_1c6b23926a6769cf42244523f3497e54 = $(`&lt;div id=&quot;html_1c6b23926a6769cf42244523f3497e54&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Oakwood School&lt;/b&gt;&lt;br&gt;                     URN: 126104&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 325&lt;br&gt;                     Capacity: 350.0&lt;br&gt;                     Utilization: 92.9%                 &lt;/div&gt;`)[0];
+                popup_33fefdb73483c2c6466bc4463f638be0.setContent(html_1c6b23926a6769cf42244523f3497e54);
+            
+        
+
+        marker_61f67ff28ed37b540b2cef320801f32e.bindPopup(popup_33fefdb73483c2c6466bc4463f638be0)
+        ;
+
+        
+    
+    
+            var marker_defe2a23f6c93a16b4bbee6b6e42dbb3 = L.marker(
+                [50.8411680164518, -0.7400103564318696],
+                {}
+            ).addTo(map_f2dfa6336808f1ff197b31e6c7c1fa13);
+        
+    
+            var icon_1d39c6b27b1cbdf47221a6c8f16e0adb = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;green&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_defe2a23f6c93a16b4bbee6b6e42dbb3.setIcon(icon_1d39c6b27b1cbdf47221a6c8f16e0adb);
+        
+    
+        var popup_2829e6ec6d898f6c40e82b0cfc19ddfc = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_060ff5986d3fef2947c2e4169dc68bb1 = $(`&lt;div id=&quot;html_060ff5986d3fef2947c2e4169dc68bb1&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;Westbourne House School&lt;/b&gt;&lt;br&gt;                     URN: 126105&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 353&lt;br&gt;                     Capacity: 470.0&lt;br&gt;                     Utilization: 75.1%                 &lt;/div&gt;`)[0];
+                popup_2829e6ec6d898f6c40e82b0cfc19ddfc.setContent(html_060ff5986d3fef2947c2e4169dc68bb1);
+            
+        
+
+        marker_defe2a23f6c93a16b4bbee6b6e42dbb3.bindPopup(popup_2829e6ec6d898f6c40e82b0cfc19ddfc)
+        ;
+
+        
+    
+    
+            var marker_b73b36c8037ae4bae450ba9797bed955 = L.marker(
+                [50.836652203442185, -0.7822397878269891],
+                {}
+            ).addTo(map_f2dfa6336808f1ff197b31e6c7c1fa13);
+        
+    
+            var icon_15c146373f80453f17c4fdda3460c77e = L.AwesomeMarkers.icon(
+                {&quot;extraClasses&quot;: &quot;fa-rotate-0&quot;, &quot;icon&quot;: &quot;info-sign&quot;, &quot;iconColor&quot;: &quot;white&quot;, &quot;markerColor&quot;: &quot;red&quot;, &quot;prefix&quot;: &quot;glyphicon&quot;}
+            );
+            marker_b73b36c8037ae4bae450ba9797bed955.setIcon(icon_15c146373f80453f17c4fdda3460c77e);
+        
+    
+        var popup_74e30e0a19c017b2e2536f85dba94237 = L.popup({&quot;maxWidth&quot;: 300});
+
+        
+            
+                var html_adf923cf7ab2f40f9b5e2c1c31739e37 = $(`&lt;div id=&quot;html_adf923cf7ab2f40f9b5e2c1c31739e37&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;&gt;                     &lt;b&gt;The Prebendal School&lt;/b&gt;&lt;br&gt;                     URN: 126122&lt;br&gt;                     Type: Other independent school&lt;br&gt;                     Pupils: 108&lt;br&gt;                     Capacity: 290.0&lt;br&gt;                     Utilization: 37.2%                 &lt;/div&gt;`)[0];
+                popup_74e30e0a19c017b2e2536f85dba94237.setContent(html_adf923cf7ab2f40f9b5e2c1c31739e37);
+            
+        
+
+        marker_b73b36c8037ae4bae450ba9797bed955.bindPopup(popup_74e30e0a19c017b2e2536f85dba94237)
+        ;
+
+        
+    
+&lt;/script&gt;
+&lt;/html&gt;" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div></div>
+                </div>
+            
+                <div class="historical-data">
+                    <h2>Historical Pupil Numbers</h2>
+                    <table id="pupilNumbersTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Oakwood School</td>
+                    <td>N/A</td><td>281</td><td>309</td><td>325</td></tr>
+                        <tr>
+                            <td>Westbourne House School</td>
+                    <td>N/A</td><td>354</td><td>375</td><td>353</td></tr>
+                        <tr>
+                            <td>The Prebendal School</td>
+                    <td>N/A</td><td>121</td><td>112</td><td>108</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="historical-data">
+                    <h2>Historical Utilization Rates</h2>
+                    <table id="utilizationTable" class="display">
+                        <thead>
+                            <tr>
+                                <th>School Name</th>
+                <th>2021</th><th>2022</th><th>2023</th><th>2024</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                
+                        <tr>
+                            <td>Oakwood School</td>
+                    <td>N/A</td><td>80.3%</td><td>88.3%</td><td>92.9%</td></tr>
+                        <tr>
+                            <td>Westbourne House School</td>
+                    <td>N/A</td><td>75.3%</td><td>79.8%</td><td>75.1%</td></tr>
+                        <tr>
+                            <td>The Prebendal School</td>
+                    <td>N/A</td><td>41.7%</td><td>38.6%</td><td>37.2%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h2>Schools in Cluster</h2>
+                <table id="schoolsTable" class="display">
+                    <thead>
+                        <tr>
+                            <th>School Name</th>
+                            <th>URN</th>
+                            <th>Type</th>
+                            <th>Postcode</th>
+                            <th>Pupils</th>
+                            <th>Capacity</th>
+                            <th>Utilization</th>
+                            <th>3yr Change</th>
+                            <th>Distance to Center</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            
+                        <tr class="">
+                            <td>Oakwood School</td>
+                            <td>126104</td>
+                            <td>Other independent school</td>
+                            <td>PO18 9AN</td>
+                            <td>325</td>
+                            <td>350.0</td>
+                            <td>N/A</td>
+                            <td class="success">
+                <div class="pupil-change">
+                    <span class="change-percent">+16%</span>
+                    <span class="change-number">(+44 pupils)</span>
+                </div>
+            </td>
+                            <td>3.3 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>Westbourne House School</td>
+                            <td>126105</td>
+                            <td>Other independent school</td>
+                            <td>PO20 2BH</td>
+                            <td>353</td>
+                            <td>470.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-0%</span>
+                    <span class="change-number">(-1 pupils)</span>
+                </div>
+            </td>
+                            <td>3.0 km</td>
+                        </tr>
+                    
+                        <tr class="">
+                            <td>The Prebendal School</td>
+                            <td>126122</td>
+                            <td>Other independent school</td>
+                            <td>PO19 1RT</td>
+                            <td>108</td>
+                            <td>290.0</td>
+                            <td>N/A</td>
+                            <td class="warning">
+                <div class="pupil-change">
+                    <span class="change-percent">-11%</span>
+                    <span class="change-number">(-13 pupils)</span>
+                </div>
+            </td>
+                            <td>0.8 km</td>
+                        </tr>
+                    
+                    </tbody>
+                </table>
+                
+                <div class="timestamp">
+                    Report generated on: 2025-04-22 14:30:11
+                </div>
+
+                <script>
+                    $(document).ready(function() {
+                        $('#schoolsTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#pupilNumbersTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                        $('#utilizationTable').DataTable({
+                            "order": [[0, "asc"]],
+                            "pageLength": 25
+                        });
+                    });
+                    
+                    function exportToPDF() {
+                        window.print();
+                    }
+                    
+                    function exportToExcel() {
+                        var tables = ['schoolsTable', 'pupilNumbersTable', 'utilizationTable'];
+                        var zip = new JSZip();
+                        
+                        tables.forEach(function(tableId) {
+                            if (document.getElementById(tableId)) {
+                                var table = document.getElementById(tableId);
+                                var html = table.outerHTML;
+                                zip.file(tableId + '.xls', html);
+                            }
+                        });
+                        
+                        zip.generateAsync({type:"blob"})
+                        .then(function(content) {
+                            var link = document.createElement('a');
+                            link.download = 'The_Prebendal_School_cluster_report.zip';
+                            link.href = URL.createObjectURL(content);
+                            link.click();
+                        });
+                    }
+                </script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+            </body>
+            </html>
+            
