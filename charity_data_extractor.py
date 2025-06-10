@@ -49,7 +49,7 @@ api_cache = {}
 
 # Rate limiter class
 class RateLimiter:
-    def __init__(self, max_calls_per_second=10):
+    def __init__(self, max_calls_per_second=20):
         self.max_calls_per_second = max_calls_per_second
         self.calls = []
         self.lock = Lock()
@@ -77,7 +77,7 @@ class RateLimiter:
         return wrapper
 
 # Apply rate limiting to the API request function
-rate_limiter = RateLimiter(max_calls_per_second=10)
+rate_limiter = RateLimiter(max_calls_per_second=20)
 
 # Thread-safe error logging
 error_lock = Lock()
@@ -1149,13 +1149,32 @@ def main():
                         return
                     # Get first column regardless of its name
                     first_col = df.iloc[:, 0]
-                    reg_numbers = [str(num).strip() for num in first_col if str(num).strip()]
+                    # Convert float values to integers before converting to strings
+                    reg_numbers = []
+                    for num in first_col:
+                        if pd.notna(num):  # Skip NaN values
+                            try:
+                                if isinstance(num, float) and num.is_integer():
+                                    # Convert float to int if it's a whole number
+                                    reg_numbers.append(str(int(num)).strip())
+                                else:
+                                    reg_numbers.append(str(num).strip())
+                            except:
+                                reg_numbers.append(str(num).strip())
                 else:
                     # For TXT, read one number per line
                     reg_numbers = [num.strip() for num in content.split('\n') if num.strip()]
                 
-                # Validate numbers
-                invalid_numbers = [num for num in reg_numbers if not num.isdigit()]
+                # Validate numbers - check if string can be converted to integer
+                invalid_numbers = []
+                for num in reg_numbers:
+                    try:
+                        # Skip empty strings and special values
+                        if num and num.lower() != "#n/a" and num.lower() != "nan":
+                            int(num)  # Try to convert to integer
+                    except ValueError:
+                        invalid_numbers.append(num)
+                
                 if invalid_numbers:
                     st.error(f"Invalid charity numbers found: {', '.join(invalid_numbers)}")
                     return

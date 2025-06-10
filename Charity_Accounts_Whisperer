@@ -1,0 +1,55 @@
+import sys
+import os
+from dotenv import load_dotenv
+# Use the specific V2 client import path from new docs
+from unstract.llmwhisperer.client_v2 import LLMWhispererClientV2, LLMWhispererClientException
+
+def error_exit(error_message):
+    print(error_message)
+    sys.exit(1)
+
+def extract_text_from_pdf(file_path, pages_list=None):
+    # Initialize V2 client with the v2 API base URL
+    llmw = LLMWhispererClientV2(base_url="https://llmwhisperer-api.us-central.unstract.com/api/v2")
+    try:
+        # Call whisper synchronously, setting mode to low_cost
+        result = llmw.whisper(file_path=file_path, pages_to_extract=pages_list, mark_horizontal_lines=True, wait_for_completion=True, output_mode="layout_preserving",mode="low_cost")
+
+        # Access extracted text using the correct path for V2 sync response
+        if result and result.get("status_code") == 200 and "extraction" in result and "result_text" in result["extraction"]:
+            extracted_text = result["extraction"]["result_text"]
+            return extracted_text
+        else:
+            # Handle unexpected response structure or status code
+            print(f"ERROR: Unexpected API response structure or status code. Result: {result}")
+            sys.exit(1)
+
+    except LLMWhispererClientException as e:
+        # Use the error message from the exception
+        error_exit(f"LLMWhisperer API Error: {e.message} (Status Code: {e.status_code})")
+    except KeyError as e:
+        # Handle potential KeyErrors during nested access
+        print(f"ERROR: KeyError accessing result dictionary key '{e}'. Result: {result}")
+        sys.exit(1)
+    except Exception as e:
+        # Catch any other unexpected errors during processing
+        print(f"ERROR: An unexpected error occurred: {e}")
+        sys.exit(1)
+
+def main():
+    load_dotenv()
+    if len(sys.argv) < 2:
+        error_exit("No file provided")
+    file_path = sys.argv[1]
+    if "Apple_10-Q" in file_path:
+        extracted_text = extract_text_from_pdf(file_path, pages_list=[14])
+    else:
+        extracted_text = extract_text_from_pdf(file_path)
+
+    # Print the extracted text only if it was successfully retrieved
+    if extracted_text:
+        print(extracted_text)
+
+
+if __name__ == "__main__":
+    main()
